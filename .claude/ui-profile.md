@@ -128,6 +128,7 @@ Doküman sözleşmesiyle adlandırılmış (05) component'ler — hepsi üretile
 8. Sistem yöneticisi aday puanlama/jüri CTA'sı görmez; gerekirse kendine etkinlik rolü atar (audit).
 9. Gamification kabul/jüri/ödeme/akademik değerlendirmeyi etkilemez. Katkı = sunucu özetlediği "etkinlik düzeyi" 0–4; UI puan hesaplamaz; herkese açık bireysel liderlik tablosu yok.
 10. JamDino: özgün asset (Chrome dinozoru kopyası yok), `CompanionLane` dışına çıkmaz, sayfada tek örnek, animasyon yalnız sunucu başarısından sonra, hata/ret/ödeme/disiplin mesajı vermez, dekoratifse erişilebilir ağaçtan çıkar.
+    - **İstisna (2026-12-13):** yalnızca `/` (landing) rotasında giriş sekansı ve scroll ilerleme rayı için istisna tanınmıştır; `/panel` altında katı kurallar devam eder. Aynı kapsamda madde 13'teki neon yasağı da landing için esnetilmiştir (tema kasası çerçevesi panelde neonsuz kullanılır).
 11. Ton: suçlamayan; ne oldu + veri korunuyor mu + sonraki adım. Hata mesajı iç ayrıntı içermez, `correlationId` kopyalanabilir.
 12. Kullanıcının hatalı form girdisi hata sonrası silinmez. Kaydedilmemiş form → bağlam değişiminde uyarı.
 13. Kaçınılacak görünüm: neon, glass, mor-mavi AI gradyanı, ağır gölge, her kartta parlama, GitHub birebir kopya.

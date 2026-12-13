@@ -1,4 +1,5 @@
 export { WorkspaceShell } from "./WorkspaceShell";
+export { ActivityRails } from "./ActivityRails";
 export { GlobalTopBar } from "./GlobalTopBar";
 export { EventIdentityRow } from "./EventIdentityRow";
 export { PageHeader } from "./PageHeader";

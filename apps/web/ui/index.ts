@@ -9,3 +9,4 @@ export * from "./Toast";
 export * from "./CriticalDate";
 export * from "./FileUpload";
 export * from "./DataTable";
+export * from "./ThemeVault";

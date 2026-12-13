@@ -1,0 +1,36 @@
+.overlay {
+  position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: var(--space-5);
+  cursor: pointer; font-family: var(--font-family-mono);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(240 246 252 / 0.025) 3px 4px),
+    var(--color-surface-inset);
+}
+.overlay:focus { outline: none; }
+/* JS hiç çalışmazsa sayfa kilitli kalmasın. */
+.overlay[data-phase="pending"] { animation: failsafe 0s linear 6s forwards; }
+:global(html[data-intro="skip"]) .overlay[data-phase="pending"] { display: none; }
+@keyframes failsafe { to { visibility: hidden; } }
+
+.terminal { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); text-align: center; }
+.terminal p { margin: 0; overflow-wrap: anywhere; }
+.offline, .online { font-size: clamp(15px, 4vw, 24px); letter-spacing: 0.06em; }
+.offline { color: var(--color-cyber-danger); }
+.online { color: var(--color-cyber-cyan); }
+.hint { font: var(--font-mono-label); color: var(--color-text-muted); }
+
+/* Glitch: yalnız kayma ve renk ayrışması; parlaklık patlaması (flaş) yok. */
+.overlay[data-phase="breach"] .terminal { animation: glitch 420ms steps(2, end) 1; }
+@keyframes glitch {
+  0%, 100% { transform: none; text-shadow: none; clip-path: none; }
+  20% { transform: translate(-6px, 1px) skewX(4deg); text-shadow: 4px 0 var(--color-cyber-danger), -4px 0 var(--color-cyber-cyan); }
+  40% { transform: translate(5px, -2px); clip-path: inset(12% 0 38% 0); }
+  60% { transform: translate(-3px, 2px) skewX(-3deg); clip-path: inset(55% 0 6% 0); }
+  80% { transform: translate(2px, 0); text-shadow: -3px 0 var(--color-cyber-danger), 3px 0 var(--color-cyber-cyan); }
+}
+
+.skip {
+  position: absolute; right: var(--space-4); bottom: var(--space-4); min-height: var(--target-size); padding: 0 var(--space-4);
+  font: var(--font-mono-label); color: var(--color-text-strong); cursor: pointer;
+  background: var(--color-surface-1); border: 1px solid var(--color-border); border-radius: var(--radius-pixel);
+}
+.skip:hover { border-color: var(--color-cyber-cyan); }

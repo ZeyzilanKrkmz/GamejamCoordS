@@ -12,6 +12,8 @@
   filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.28));
   transform-origin: 50% 100%;
 }
+/* Neon parlama: yalnız landing (giriş sekansı ve scroll rayı) kullanır. */
+.glow { filter: drop-shadow(0 0 3px var(--color-cyber-cyan)) drop-shadow(0 0 10px var(--color-cyber-cyan)); }
 .legsB { visibility: hidden; }
 .lowered { transform: translateY(3px); }
 .lid { visibility: hidden; }

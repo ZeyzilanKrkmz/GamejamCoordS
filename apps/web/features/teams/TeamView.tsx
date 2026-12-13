@@ -1,4 +1,4 @@
-import { CriticalDate, StateMessage, StatusBadge } from "@/ui";
+import { StateMessage, StatusBadge, ThemeVault } from "@/ui";
 import type { TeamOverview } from "./types";
 import styles from "./TeamView.module.css";
 
@@ -28,24 +28,18 @@ export function TeamView({ team }: { team: TeamOverview }) {
         </section>
       )}
 
-      <section aria-labelledby="tm-theme" className={styles.card}>
-        <h2 id="tm-theme" className={styles.h2}>Tema ve kısıtlar</h2>
-        {c.themeState === "locked" ? (
-          <>
-            <p><StatusBadge tone="locked">Kilitli</StatusBadge></p>
-            <p className={styles.muted}>Tema açıklanma zamanına kadar görünmez.</p>
-            {c.revealAt && <CriticalDate label="Açıklanma" at={c.revealAt} />}
-          </>
-        ) : (
-          <>
-            <p><StatusBadge tone="success">Açıklandı</StatusBadge></p>
-            <p className={styles.theme}>{c.themeText}</p>
-            {c.constraints && c.constraints.length > 0 && (
-              <ul className={styles.list}>{c.constraints.map((k, i) => <li key={i}>{k}</li>)}</ul>
-            )}
-          </>
-        )}
-      </section>
+      {c.themeState === "locked" ? (
+        <ThemeVault title="Tema ve kısıtlar" headingId="tm-theme" revealAt={c.revealAt} />
+      ) : (
+        <section aria-labelledby="tm-theme" className={styles.card}>
+          <h2 id="tm-theme" className={styles.h2}>Tema ve kısıtlar</h2>
+          <p><StatusBadge tone="success">Açıklandı</StatusBadge></p>
+          <p className={styles.theme}>{c.themeText}</p>
+          {c.constraints && c.constraints.length > 0 && (
+            <ul className={styles.list}>{c.constraints.map((k, i) => <li key={i}>{k}</li>)}</ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

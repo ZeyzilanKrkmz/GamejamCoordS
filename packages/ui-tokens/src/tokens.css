@@ -20,6 +20,9 @@
   --color-accent-muted: #102d22;
   --color-cyan: #48dbfb;
   --color-orange: #ff9f43;
+  --color-cyber-cyan: var(--color-cyan);
+  --color-cyber-danger: var(--color-danger);
+  --clip-hud: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 
   --activity-0: #161b22;
   --activity-1: #0e4429;
@@ -27,8 +30,8 @@
   --activity-3: #26a641;
   --activity-4: #39d353;
 
-  --font-family-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-family-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font-family-sans: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, "SF Mono", Consolas, monospace;
   --font-display: 400 32px/40px var(--font-family-sans);
   --font-h1: 600 24px/32px var(--font-family-sans);
   --font-h2: 600 20px/28px var(--font-family-sans);

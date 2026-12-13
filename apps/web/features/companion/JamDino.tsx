@@ -22,11 +22,11 @@ function Runs({ runs }: { runs: PixelRun[] }) {
 }
 
 /** Dekoratif: erişilebilir ağaçtan çıkarılır. Ürün mesajı DOM metni olarak ayrıca (CompanionLane) verilir. */
-export function JamDino({ state, scale = 2 }: { state: DinoState; scale?: number }) {
+export function JamDino({ state, scale = 2, glow = false }: { state: DinoState; scale?: number; glow?: boolean }) {
   const sleeping = state === "sleep";
   return (
     <svg
-      className={styles.dino}
+      className={glow ? `${styles.dino} ${styles.glow}` : styles.dino}
       data-state={state}
       width={SPRITE_W * scale}
       height={SPRITE_H * scale}

@@ -1,3 +1,6 @@
+import { LandingPage } from "@/features/landing";
+
 export default function Home() {
-  return <main id="icerik" tabIndex={-1}><h1>BAÜN Game Jam Platformu</h1></main>;
+  // Yalnız görsel geri sayım için; tema metni burada hiçbir zaman okunmaz.
+  return <LandingPage themeRevealAt={process.env.THEME_REVEAL_AT || undefined} />;
 }
