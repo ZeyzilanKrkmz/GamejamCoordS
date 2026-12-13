@@ -1,0 +1,47 @@
+.root { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
+.list { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
+.trigger { composes: control from "../../../ui/alive.module.css";
+  min-height: var(--target-size); padding: var(--space-2) var(--space-3); text-align: left; cursor: pointer;
+  font: var(--font-mono-label); text-transform: uppercase; color: var(--color-text-muted);
+  background: var(--color-surface-1); border: 1px solid var(--color-border); border-radius: var(--radius-pixel);
+}
+.trigger:hover { color: var(--color-text-strong); border-color: var(--color-cyber-accent); }
+.trigger[data-state="active"] { color: var(--color-text-strong); border-color: var(--color-cyber-accent); box-shadow: inset 0 -3px 0 var(--color-cyber-accent), 0 0 12px color-mix(in srgb, var(--color-cyber-accent) 30%, transparent); }
+.content[data-state="inactive"] { display: none; }
+
+.split { display: grid; gap: var(--space-3); }
+.box { composes: surface from "../../../ui/alive.module.css"; border-radius: var(--radius-default); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; padding: var(--space-4); background: var(--color-surface-inset); border: 1px solid var(--color-border); }
+.box p { margin: 0; }
+.box p[data-tone="danger"] { color: var(--color-cyber-danger); }
+.h3 { margin: 0; font: var(--font-h3); font-family: var(--font-family-mono); color: var(--color-text-strong); }
+.muted { font: var(--font-small); color: var(--color-text-muted); }
+.tag { composes: control from "../../../ui/alive.module.css"; padding: 2px var(--space-2); font: var(--font-mono-label); color: var(--color-cyber-accent); border: 1px solid currentColor; border-radius: var(--radius-pixel); }
+.big { font: 600 24px/32px var(--font-family-mono); color: var(--color-cyber-accent); overflow-wrap: anywhere; }
+.plain { margin: 0; padding-left: var(--space-5); }
+
+.steps { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { border-radius: var(--radius-default); counter-increment: step; padding: var(--space-1) var(--space-2); font: var(--font-mono-label); color: var(--color-text-muted); border: 1px dashed var(--color-border); }
+.steps li::before { content: counter(step, decimal-leading-zero) " "; }
+.steps li[data-done] { color: var(--color-green); border-style: solid; }
+.steps li[data-done]::after { content: " ✓"; }
+.steps li[aria-current] { color: var(--color-text-strong); border: 1px solid var(--color-cyber-accent); }
+
+.rows { display: flex; flex-direction: column; width: 100%; margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border-muted); }
+.rows[data-dim] { opacity: 0.55; }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.quest { composes: surface from "../../../ui/alive.module.css"; border-radius: var(--radius-default); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); width: 100%; padding: var(--space-3); border-left: 3px solid var(--color-cyber-accent); background: var(--color-surface-1); }
+.quest[data-done] { border-left-color: var(--color-green); }
+.grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 3px; max-width: 100%; overflow-x: auto; }
+.grid span { background: var(--activity-0); border: 1px solid var(--color-border-muted); border-radius: var(--radius-cell); }
+.grid span[data-level="1"] { background: var(--activity-1); }
+.grid span[data-level="2"] { background: var(--activity-2); }
+.grid span[data-level="3"] { background: var(--activity-3); }
+.grid span[data-level="4"] { background: var(--activity-4); }
+
+@media (min-width: 768px) {
+  .list { grid-template-columns: repeat(4, 1fr); }
+  .split { grid-template-columns: 1fr 1fr; }
+}

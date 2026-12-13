@@ -7,7 +7,7 @@
 .fieldset { display: flex; flex-direction: column; gap: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-default); padding: var(--space-3); margin: 0; min-width: 0; }
 .fieldset legend { padding: 0 var(--space-1); color: var(--color-text-muted); font: var(--font-small); }
 .total { margin: 0; font-family: var(--font-family-mono); }
-.summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-left: 3px solid var(--color-danger); border-radius: var(--radius-default); background: var(--color-surface-1); }
+.summary { composes: surface from "../../ui/alive.module.css"; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-left: 3px solid var(--color-danger); border-radius: var(--radius-default); background: var(--color-surface-1); }
 .summary p { margin: 0 0 var(--space-2); }
 .summary ul { margin: 0; padding-left: var(--space-5); }
 .summary a { color: var(--color-focus); }

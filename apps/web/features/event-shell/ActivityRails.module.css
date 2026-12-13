@@ -18,7 +18,7 @@
   opacity: 0.92;
   contain: layout paint;
   mask-image: linear-gradient(to bottom, transparent, #000 2%, #000 96%, transparent);
-  background: repeating-linear-gradient(90deg, transparent 0 8px, color-mix(in srgb, var(--color-cyber-cyan) 4%, transparent) 8px 14px);
+  background: repeating-linear-gradient(90deg, transparent 0 8px, color-mix(in srgb, var(--color-cyber-accent) 4%, transparent) 8px 14px);
 }
 
 .rail::after {
@@ -26,7 +26,7 @@
   position: absolute;
   inset: -28% -10px auto;
   height: 28%;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-cyber-cyan) 12%, transparent), color-mix(in srgb, var(--activity-4) 18%, transparent), transparent);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-cyber-accent) 12%, transparent), color-mix(in srgb, var(--activity-4) 18%, transparent), transparent);
   filter: blur(2px);
   animation: scan 6.8s linear infinite;
 }
@@ -50,7 +50,7 @@
 .cell:nth-child(7n + 1) { --rail-color: var(--activity-4); }
 .cell:nth-child(5n + 2) { --rail-color: var(--activity-3); }
 .cell:nth-child(11n + 3) { --rail-color: var(--activity-1); }
-.cell:nth-child(29n + 4) { --rail-color: var(--color-cyber-cyan); }
+.cell:nth-child(29n + 4) { --rail-color: var(--color-cyber-accent); }
 .cell:nth-child(47n + 11) { --rail-color: var(--color-cyber-danger); }
 .empty { background: var(--color-surface-1); opacity: 0.2; animation: none; }
 

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cx } from "@/ui/cx";
+import { Icon } from "@/ui/Icon";
 import type { TabDef } from "./nav-catalog";
+import { navIcon } from "./nav-icons";
 import styles from "./RepoTabNav.module.css";
 
 /**
  * Gerçek rota sekmeleri (link). Faux tab ile sayfa state'i saklanmaz.
- * Aktif sekme: alt çizgi + aria-current. Mobilde yatay kayar, aktif sekme görünür alana getirilir.
+ * Aktif sekme: dolu kapsül + aria-current. Mobilde yatay kayar, aktif sekme görünür alana getirilir.
  * `activeSegment` verilirse (önizleme/test) rotadan okunmaz.
  */
 export function RepoTabNav({ tabs, activeSegment }: { tabs: TabDef[]; activeSegment?: string }) {
@@ -36,6 +38,7 @@ export function RepoTabNav({ tabs, activeSegment }: { tabs: TabDef[]; activeSegm
                 aria-current={isActive ? "page" : undefined}
                 className={cx(styles.tab, isActive && styles.active)}
               >
+                <Icon name={navIcon(t.segment)} size={16} />
                 {t.label}
                 {t.count !== undefined && t.count > 0 && (
                   <>

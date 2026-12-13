@@ -6,4 +6,5 @@ dist
 !.env.example
 .dev.log
 .worklogs/
+.local-data/
 *.tsbuildinfo

@@ -1,0 +1,13 @@
+.action { composes: control from "../alive.module.css"; }
+/* Genel `#icerik a[href]` kuralını geçmek için bağlantılar aynı kimlikle nitelenir. */
+:global(#icerik) a.action[href], button.action {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--target-size); padding: 0 var(--space-5);
+  font: var(--font-mono-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+}
+:global(#icerik) a.action[href]::after { content: none; }
+:global(#icerik) a.solid[href], button.solid { color: var(--color-surface-inset); background: var(--color-cyber-accent); border: 0; border-radius: var(--radius-large); }
+:global(#icerik) a.solid[href]:hover, button.solid:hover:not(:disabled) { color: var(--color-surface-inset); background: var(--color-text-strong); }
+:global(#icerik) a.solid[href]:focus-visible, button.solid:focus-visible { outline: 2px solid var(--color-text-strong); outline-offset: -5px; }
+:global(#icerik) a.outline[href], button.outline { color: var(--color-cyber-accent); background: transparent; border: 1px solid var(--color-cyber-accent); border-radius: var(--radius-pixel); }
+:global(#icerik) a.outline[href]:hover, button.outline:hover:not(:disabled) { background: color-mix(in srgb, var(--color-cyber-accent) 14%, transparent); }
+button.action:disabled { opacity: 0.45; cursor: not-allowed; }

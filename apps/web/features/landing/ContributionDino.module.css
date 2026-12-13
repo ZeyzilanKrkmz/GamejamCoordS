@@ -1,0 +1,32 @@
+/* Büyük çizim: dar ya da kısa ekranda orantılı küçülür. */
+.dino { display: block; width: min(312px, 70vw, 36vh); height: auto; overflow: visible; filter: drop-shadow(0 0 0.5rem rgb(176 38 255 / 0.45)); }
+
+/* Katkı grafiği gibi: her hücre türünün dört yoğunluk tonu arasında gezinir. */
+.o { --c0: #6f1fb3; --c1: #9326e0; --c2: #b026ff; --c3: #d37aff; }
+.b { --c0: #1d1335; --c1: #2f1a57; --c2: #46227d; --c3: #6a2fb0; }
+.a { --c0: #7b4fd6; --c1: #a472ff; --c2: #c77dff; --c3: #ecd1ff; }
+.v { --c0: #b3005c; --c1: #ff007f; --c2: #ff4fa8; --c3: #ff9ccf; }
+.w { --c0: #e9d5ff; --c1: #ffffff; --c2: #f3e8ff; --c3: #ffffff; }
+.level0 { fill: var(--c0); }
+.level1 { fill: var(--c1); }
+.level2 { fill: var(--c2); }
+.level3 { fill: var(--c3); }
+
+/* Yedi farklı tempo ve faz: hücreler eşzamansız yanıp söner. */
+.pace0, .pace1, .pace2, .pace3, .pace4, .pace5, .pace6 { animation: blink 1.6s steps(1) infinite; }
+.pace1 { animation-duration: 2.1s; animation-delay: -0.4s; }
+.pace2 { animation-duration: 1.3s; animation-delay: -0.9s; }
+.pace3 { animation-duration: 2.7s; animation-delay: -1.7s; }
+.pace4 { animation-duration: 1.9s; animation-delay: -1.2s; }
+.pace5 { animation-duration: 2.4s; animation-delay: -0.2s; }
+.pace6 { animation-duration: 3.1s; animation-delay: -2.3s; }
+@keyframes blink {
+  0% { fill: var(--c2); }
+  25% { fill: var(--c0); }
+  50% { fill: var(--c3); }
+  75% { fill: var(--c1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dino rect { animation: none; }
+}

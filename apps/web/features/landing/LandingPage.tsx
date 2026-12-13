@@ -1,12 +1,15 @@
-import { ButtonLink, ThemeVault } from "@/ui";
+import { GlobalTopBar, type TopBarLink } from "@/features/event-shell/GlobalTopBar";
+import { HudFrame, IndexCard, IndexCardGrid, SectionBlock, TerminalLink, TerminalList, ThemeVault } from "@/ui";
+import { DemoTabs } from "./demo/DemoTabs";
 import { IntroStage } from "./IntroStage";
+import { Telemetry } from "./Telemetry";
 import styles from "./Landing.module.css";
 
 const FLOW = [
-  { title: "Kayıt", text: "Başvurunu gönder, sonucunu panelden takip et." },
+  { title: "Kayıt", text: "Kurumsal e-posta ve transkriptle başvur, sonucunu panelden takip et." },
   { title: "Tema", text: "Tema ve kısıtlar açıklanma zamanında yayımlanır." },
-  { title: "Geliştirme", text: "Takımınla oyununu yap, görev günlüğünü tut." },
-  { title: "Teslim", text: "Süre dolmadan oyununu yükle." },
+  { title: "Geliştirme", text: "Takımınla oyununu yap, görev günlüğünü ve devlogunu tut." },
+  { title: "Teslim", text: "Süre dolmadan ZIP sürümünü yükle, tarama sonucunu takip et." },
 ];
 
 const RULES = [
@@ -14,45 +17,59 @@ const RULES = [
   "Teslim ancak güvenlik taraması tamamlanınca alınmış sayılır.",
   "Gönderilen teslim sürümleri sonradan değiştirilemez.",
   "Teslim süresi dolduğunda yükleme kapanır.",
+  "Oyunlaştırma; kabulü, jüri puanını ve ödemeyi etkilemez.",
 ];
+
+const NAV: TopBarLink[] = [
+  { href: "#demo", label: "Demo", icon: "gamepad" },
+  { href: "#akis", label: "Akış", icon: "calendar" },
+  { href: "#kurallar", label: "Kurallar", icon: "file" },
+  { href: "/giris", label: "Giriş", icon: "users" },
+];
+
+function PanelCta() {
+  return (
+    <div className={styles.ctaGroup}>
+      <TerminalLink href="/lobi">Panele giriş yap</TerminalLink>
+      <p className={styles.ctaNote}>Panel içerikleri şimdilik demo verisiyle gösterilir.</p>
+    </div>
+  );
+}
 
 export function LandingPage({ themeRevealAt }: { themeRevealAt?: string }) {
   return (
     <IntroStage>
+      <div className={styles.navbar}><GlobalTopBar brandHref="/" links={NAV} /></div>
       <main id="icerik" tabIndex={-1} className={styles.main}>
         <header className={styles.hero}>
           <p className={styles.kicker}>SYS.ONLINE // GAME_JAM</p>
           <h1 className={styles.h1}>BAÜN Game Jam Platformu</h1>
           <p className={styles.lead}>Takımını kur, temayı bekle, oyununu teslim et.</p>
-          <ButtonLink href="/lobi" variant="primary">Panele giriş</ButtonLink>
+          <PanelCta />
         </header>
 
-        <ThemeVault title="Tema kasası" headingId="tema" revealAt={themeRevealAt} />
+        <HudFrame><ThemeVault title="Tema kasası" headingId="tema" revealAt={themeRevealAt} /></HudFrame>
+        <Telemetry />
 
-        <div className={styles.block}>
-          <h2 className={styles.h2} data-runner-stop>Etkinlik akışı</h2>
-          <ol className={styles.flow}>
-            {FLOW.map((step) => (
-              <li key={step.title} className={styles.step}>
-                <h3 className={styles.h3}>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <SectionBlock id="demo" code="SEC_01" title="Platform demosu" runnerStop>
+          <p className={styles.lead}>Aşağıdakiler planlanan akışların tıklanabilir önizlemesidir; hiçbir veri kaydedilmez.</p>
+          <DemoTabs />
+        </SectionBlock>
 
-        <div className={styles.block}>
-          <h2 className={styles.h2} data-runner-stop>Kurallar</h2>
-          <ul className={styles.rules}>
-            {RULES.map((rule) => <li key={rule}>{rule}</li>)}
-          </ul>
-        </div>
+        <SectionBlock id="akis" code="SEC_02" title="Etkinlik akışı" runnerStop>
+          <IndexCardGrid>
+            {FLOW.map((step, i) => <IndexCard key={step.title} index={i + 1} title={step.title}>{step.text}</IndexCard>)}
+          </IndexCardGrid>
+        </SectionBlock>
 
-        <div className={styles.block}>
-          <h2 className={styles.h2} data-runner-stop>Hazır mısın?</h2>
+        <SectionBlock id="kurallar" code="SEC_03" title="Kurallar" runnerStop>
+          <HudFrame variant="terminal"><TerminalList command="cat kurallar.txt" items={RULES} /></HudFrame>
+        </SectionBlock>
+
+        <SectionBlock code="SEC_04" title="Hazır mısın?" runnerStop>
           <p className={styles.lead}>Başvuru, takım ve teslim işlemleri panelde.</p>
-          <ButtonLink href="/lobi" variant="primary">Panele giriş</ButtonLink>
-        </div>
+          <PanelCta />
+        </SectionBlock>
       </main>
     </IntroStage>
   );

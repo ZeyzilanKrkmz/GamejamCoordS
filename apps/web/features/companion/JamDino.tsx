@@ -1,47 +1,42 @@
 "use client";
 
-import { BODY_RUNS, EYE, LEGS_A_RUNS, LEGS_B_RUNS, SPRITE_H, SPRITE_W } from "./sprite";
-import type { PixelRun } from "./sprite";
+import { useId } from "react";
+import { JamDinoArt } from "./JamDinoArt";
 import styles from "./JamDino.module.css";
 
 export type DinoState = "idle" | "walk" | "run" | "jump" | "sleep" | "celebrate";
 
-const FILL: Record<string, string> = {
-  g: "var(--dino-body)",
-  l: "var(--dino-edge)",
-  d: "var(--dino-shadow)",
-  p: "var(--dino-plate)",
-  b: "var(--dino-band)",
-  r: "var(--dino-cheek)",
-  w: "var(--dino-eye-shine)",
-  e: "var(--dino-eye)",
-};
+const WIDTH = 26;
+const HEIGHT = 24;
 
-function Runs({ runs }: { runs: PixelRun[] }) {
-  return <>{runs.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} style={{ fill: FILL[r.c] }} />)}</>;
-}
-
-/** Dekoratif: erişilebilir ağaçtan çıkarılır. Ürün mesajı DOM metni olarak ayrıca (CompanionLane) verilir. */
+/**
+ * Dekoratif: erişilebilir ağaçtan çıkarılır. Ürün mesajı DOM metni olarak ayrıca (CompanionLane) verilir.
+ * `glow` (yalnız landing): neon parlama, diken dönüşümü ve süzülme. Panelde çizim durağan ve parlamasızdır.
+ */
 export function JamDino({ state, scale = 2, glow = false }: { state: DinoState; scale?: number; glow?: boolean }) {
-  const sleeping = state === "sleep";
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const ids = { glow: `dino-glow-${uid}`, body: `dino-body-${uid}`, visor: `dino-visor-${uid}` };
   return (
     <svg
       className={glow ? `${styles.dino} ${styles.glow}` : styles.dino}
       data-state={state}
-      width={SPRITE_W * scale}
-      height={SPRITE_H * scale}
-      viewBox={`0 0 ${SPRITE_W} ${SPRITE_H}`}
+      width={WIDTH * scale}
+      height={HEIGHT * scale}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
     >
-      <g className={sleeping ? styles.lowered : undefined}>
-        <Runs runs={BODY_RUNS} />
-        {/* Göz: kapalı (uyku) iken gövde pikseli çizilir; idle'da periyodik göz kırpma */}
-        <rect className={styles.lid} x={EYE.x} y={EYE.y} width={1} height={1} style={{ fill: FILL.g }} />
+      <g className={styles.trail}>
+        <rect x="0" y="13" width="4" height="1" />
+        <rect x="1" y="16" width="5" height="1" />
+        <rect x="0" y="19" width="6" height="1" />
       </g>
-      <g className={styles.legsA}><Runs runs={LEGS_A_RUNS} /></g>
-      <g className={styles.legsB}><Runs runs={LEGS_B_RUNS} /></g>
+      <g className={styles.rig}>
+        <g filter={glow ? `url(#${ids.glow})` : undefined}>
+          <JamDinoArt ids={ids} animatedSpines={glow} />
+        </g>
+      </g>
     </svg>
   );
 }

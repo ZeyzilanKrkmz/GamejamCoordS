@@ -32,6 +32,8 @@ export async function WorkspaceFrame({ params, searchParams, area, children }: W
     redirect(`/panel/${encodeURIComponent(eventSlug)}/${area}?rol=${encodeURIComponent(result.role)}&bildirim=rol-gecersiz`);
   }
 
+  if (result.status === "signed-out") redirect("/giris");
+
   if (result.status === "ok") {
     const content = typeof children === "function" ? await children(result.context) : children;
     const ctx = result.context;

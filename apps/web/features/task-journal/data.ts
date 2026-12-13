@@ -1,3 +1,5 @@
+import { demoJournal } from "@/features/demo/participant";
+import { isDemoMode } from "@/lib/demo-mode";
 import type { JournalScope, TaskJournalData } from "./types";
 
 export type JournalResult = { status: "ready"; data: TaskJournalData } | { status: "unavailable" };
@@ -7,5 +9,5 @@ export type JournalResult = { status: "ready"; data: TaskJournalData } | { statu
  * `scope` (ben/takım) yetkisi sunucuda doğrulanmalıdır; UI yalnız ister.
  */
 export async function loadTaskJournal(_eventSlug: string, _scope: JournalScope): Promise<JournalResult> {
-  return { status: "unavailable" };
+  return isDemoMode() ? { status: "ready", data: demoJournal() } : { status: "unavailable" };
 }

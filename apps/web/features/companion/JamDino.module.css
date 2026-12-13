@@ -1,46 +1,65 @@
 .dino {
-  --dino-body: #2f9e68;
-  --dino-edge: #b7f7cf;
-  --dino-shadow: #15573f;
-  --dino-plate: #ff9f43;
-  --dino-band: #48dbfb;
-  --dino-cheek: #ff6b9a;
-  --dino-eye: #07120d;
-  --dino-eye-shine: #f7fff9;
+  /* Çizimin kendi paleti */
+  --dino-violet: #b026ff;
+  --dino-light: #e0b3ff;
+  --dino-pink: #ff007f;
+  --jump-h: -14px;
   display: block;
+  overflow: visible;
   image-rendering: pixelated;
   filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.28));
   transform-origin: 50% 100%;
 }
-/* Neon parlama: yalnız landing (giriş sekansı ve scroll rayı) kullanır. */
-.glow { filter: drop-shadow(0 0 3px var(--color-cyber-cyan)) drop-shadow(0 0 10px var(--color-cyber-cyan)); }
-.legsB { visibility: hidden; }
-.lowered { transform: translateY(3px); }
-.lid { visibility: hidden; }
+.violet { fill: var(--dino-violet); }
+.light, .trail { fill: var(--dino-light); }
+.pink { fill: var(--dino-pink); }
+.circuit { fill: var(--dino-light); opacity: 0.75; }
+.glint { fill: #fff; }
+.frame { fill: #120924; }
+.strapDark { fill: #4a148c; }
+.strapLight { fill: #7c43bd; }
+.bodyFrom { stop-color: #2a1b4e; }
+.bodyMid { stop-color: #191330; }
+.bodyTo { stop-color: #0e0b1c; }
+.pinkStop { stop-color: var(--dino-pink); }
+.violetStop { stop-color: var(--dino-violet); }
+.lightStop { stop-color: var(--dino-light); }
+.glowNear { flood-color: var(--dino-light); flood-opacity: 0.85; }
+.glowFar { flood-color: var(--dino-violet); flood-opacity: 0.7; }
+.trail, .spineB, .spineC { visibility: hidden; }
 
-/* Idle: seyrek göz kırpma */
-.dino[data-state="idle"] .lid, .dino[data-state="walk"] .lid { animation: blink 4.5s steps(1) infinite; }
-.dino[data-state="sleep"] .lid { visibility: visible; }
-@keyframes blink { 0%, 94% { visibility: hidden; } 95%, 100% { visibility: visible; } }
+/* Landing: süzülme, vizör veri akışı ve üç formlu diken döngüsü. */
+.glow .rig { animation: float 2.4s steps(2, end) infinite; }
+.glow .lens { animation: visor-scan 1.6s steps(2, end) infinite; }
+.glow .spineA { animation: spine-a 3s steps(1, end) infinite; }
+.glow .spineB { animation: spine-b 3s steps(1, end) infinite; }
+.glow .spineC { animation: spine-c 3s steps(1, end) infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.4px); } }
+@keyframes visor-scan { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
+@keyframes spine-a { 0% { visibility: visible; } 33.33%, 100% { visibility: hidden; } }
+@keyframes spine-b { 0% { visibility: hidden; } 33.33% { visibility: visible; } 66.66%, 100% { visibility: hidden; } }
+@keyframes spine-c { 0% { visibility: hidden; } 66.66%, 100% { visibility: visible; } }
 
-/* Walk / run: bacak kareleri basamaklı değişir */
-.dino[data-state="walk"] .legsA, .dino[data-state="run"] .legsA { animation: legsA 0.5s steps(1) infinite; }
-.dino[data-state="walk"] .legsB, .dino[data-state="run"] .legsB { animation: legsB 0.5s steps(1) infinite; }
-.dino[data-state="walk"] { animation: walk-bob 0.5s steps(2) infinite; }
-.dino[data-state="run"] .legsA, .dino[data-state="run"] .legsB { animation-duration: 0.3s; }
-.dino[data-state="run"] { animation: walk-bob 0.3s steps(2) infinite; }
-@keyframes legsA { 0% { visibility: visible; } 50% { visibility: hidden; } }
-@keyframes legsB { 0% { visibility: hidden; } 50% { visibility: visible; } }
-@keyframes walk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+/* Bacaklar çizimde gövdeyle tek parça: yürüyüş ve koşu gövdenin sekmesiyle verilir. */
+.dino[data-state="walk"] { animation: walk-bob 0.3s steps(2) infinite; }
+.dino[data-state="run"] { animation: walk-bob 0.18s steps(2) infinite; }
+@keyframes walk-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -2px; rotate: 3deg; } }
 
-/* Jump: bir kez; Celebrate: iki kez, en fazla ~1.2 sn */
+.dino[data-state="sleep"] .rig { animation: none; transform: translateY(1px); }
+.dino[data-state="sleep"] .lens { animation: none; opacity: 0.2; }
+
+/* Jump: bir kez; Celebrate: iki kez, en fazla ~1.2 sn. Enerji izi yalnız bu sırada. */
 .dino[data-state="jump"] { animation: jump 0.5s steps(6) 1; }
 .dino[data-state="celebrate"] { animation: jump 0.6s steps(6) 2; }
-@keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.dino[data-state="jump"] .trail { animation: trail 0.5s steps(5) 1; }
+.dino[data-state="celebrate"] .trail { animation: trail 0.6s steps(5) 2; }
+@keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--jump-h)); } }
+@keyframes trail { 0%, 100% { visibility: visible; opacity: 0.25; } 40% { visibility: visible; opacity: 1; } }
 
-/* Düşük hareket: her şey sabit idle karesi */
+@media (max-width: 767px) { .dino { --jump-h: -10px; } }
+
+/* Düşük hareket: sabit kare, yalnız A formu dikenler. */
 @media (prefers-reduced-motion: reduce) {
   .dino, .dino * { animation: none !important; }
-  .legsB, .lid { visibility: hidden !important; }
-  .legsA { visibility: visible !important; }
+  .trail, .spineB, .spineC { visibility: hidden !important; }
 }

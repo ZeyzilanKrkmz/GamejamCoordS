@@ -1,0 +1,6 @@
+/* Nişangahlar kesilmeyen iki köşededir. */
+.frame { position: relative; width: 100%; padding: var(--space-2); }
+.frame::before, .frame::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--color-cyber-accent); pointer-events: none; }
+.frame::before { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: var(--radius-large); }
+.frame::after { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: var(--radius-large); }
+.terminal { composes: surface from "../alive.module.css"; border-radius: var(--radius-default); padding: var(--space-4); background: var(--color-surface-inset); border: 1px solid var(--color-border); font-family: var(--font-family-mono); }

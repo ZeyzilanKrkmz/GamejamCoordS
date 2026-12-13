@@ -9,14 +9,7 @@
     repeating-linear-gradient(0deg, transparent 0 31px, rgb(48 54 61 / 0.16) 31px 32px),
     repeating-linear-gradient(90deg, transparent 0 31px, rgb(48 54 61 / 0.12) 31px 32px);
 }
-.tabs {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  border-block: 1px solid var(--color-border);
-  background: rgb(13 17 23 / 0.92);
-  backdrop-filter: blur(12px);
-}
+.tabs { position: sticky; top: var(--space-2); z-index: 4; margin-top: var(--space-3); padding: 0 var(--space-4); }
 .main { position: relative; z-index: 1; flex: 1; width: 100%; max-width: var(--layout-content-max); margin: 0 auto; padding: var(--space-5) var(--space-4); }
 @media (min-width: 768px) and (max-width: 1023px) { .main { padding-inline: 48px; } }
 @media (min-width: 1024px) { .main { padding: var(--space-6) 86px; } }

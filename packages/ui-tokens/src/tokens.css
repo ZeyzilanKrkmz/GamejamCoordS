@@ -4,25 +4,25 @@
   --color-surface-1: #161b22;
   --color-surface-2: #1c2128;
   --color-surface-inset: #010409;
-  --color-border: #30363d;
-  --color-border-muted: #21262d;
+  --color-border: #54407a;
+  --color-border-muted: #33274d;
+  --color-edge: #a66cff;
+  --shadow-edge: 0 0 0 1px rgb(199 125 255 / 0.22), 0 0 14px rgb(176 38 255 / 0.28), inset 0 0 16px rgb(176 38 255 / 0.08);
   --color-text-strong: #f0f6fc;
   --color-text: #e6edf3;
   --color-text-muted: #8b949e;
-  --color-focus: #58a6ff;
+  --color-focus: #c77dff;
   --color-green: #3fb950;
   --color-green-strong: #2ea043;
   --color-warning: #d29922;
   --color-danger: #f85149;
-  --color-info: #a5d6ff;
+  --color-info: #d8b4fe;
   --color-purple: #bc8cff;
   --color-accent-soft: #163d2c;
   --color-accent-muted: #102d22;
-  --color-cyan: #48dbfb;
   --color-orange: #ff9f43;
-  --color-cyber-cyan: var(--color-cyan);
+  --color-cyber-accent: #c77dff;
   --color-cyber-danger: var(--color-danger);
-  --clip-hud: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 
   --activity-0: #161b22;
   --activity-1: #0e4429;
@@ -43,9 +43,10 @@
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px;
 
-  --radius-default: 6px;
-  --radius-large: 12px;
-  --radius-pixel: 2px;
+  --radius-default: 12px;
+  --radius-large: 18px;
+  --radius-pixel: 8px;
+  --radius-cell: 3px;
 
   --layout-content-max: 1280px;
   --layout-form-max: 720px;
@@ -58,7 +59,9 @@
   --motion-hover: 280ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-layer: 0 1px 0 rgba(1, 4, 9, 0.4), 0 10px 30px rgba(1, 4, 9, 0.16);
-  --shadow-card-hover: 0 12px 36px rgba(1, 4, 9, 0.28), 0 0 0 1px rgba(63, 185, 80, 0.08);
+  --shadow-card-hover: 0 12px 36px rgba(1, 4, 9, 0.28), 0 0 0 1px rgb(199 125 255 / 0.18);
+  --lift-card: translateY(-8px) scale(1.015);
+  --shadow-alive: 0 12px 30px rgb(1 4 9 / 0.4), 0 0 0 1px var(--color-cyber-accent), 0 0 26px rgb(176 38 255 / 0.6), inset 0 0 20px rgb(176 38 255 / 0.14);
   /* Breakpointler (karar: 2026-12-08): 360 / 768 / 1024 / 1280.
      CSS'te custom property media query'de kullanilamaz; bu degerler media query'lerde literal yazilir:
      mobil  < 768px  (min 320px reflow, hedef 360-390)
@@ -69,5 +72,6 @@
 }
 
 :root {
-  --companion-lane-h: 64px; /* CompanionLane yuksekligi onceden ayrilir (CLS yok) */
+  --companion-lane-h: 80px; /* CompanionLane yuksekligi onceden ayrilir (CLS yok); 26x24 sprite + zıplama payı */
 }
+@media (max-width: 767px) { :root { --companion-lane-h: 72px; } }

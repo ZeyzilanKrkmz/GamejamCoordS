@@ -20,6 +20,7 @@ function useScrollRun(enabled: boolean) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       ref.current?.style.setProperty("--progress", progress.toFixed(4));
+      ref.current?.toggleAttribute("data-arrived", progress > 0.98);
     };
     const onScroll = () => {
       paint();
@@ -72,6 +73,7 @@ export function ScrollRunner() {
   return (
     <div ref={ref} className={styles.lane} aria-hidden="true">
       <div className={styles.ground} />
+      <div className={styles.portal} />
       <div className={styles.actor}>
         <div className={backward ? styles.backward : undefined}>
           <JamDino state={state} glow />

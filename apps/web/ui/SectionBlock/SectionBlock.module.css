@@ -1,0 +1,5 @@
+.block { scroll-margin-top: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.block p { margin: 0; }
+.kicker { font: var(--font-mono-label); color: var(--color-cyber-accent); letter-spacing: 0.1em; }
+.title { margin: 0; font: var(--font-h1); font-family: var(--font-family-mono); text-transform: uppercase; color: var(--color-text-strong); }
+@media (max-width: 767px) { .block { scroll-margin-top: 132px; } }

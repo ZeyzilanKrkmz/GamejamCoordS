@@ -1,18 +1,17 @@
-/* Kesik köşeli çerçeve: dış katman kenar rengi, iç katman 1px içeride aynı kırpma. */
-.frame { width: 100%; padding: 1px; clip-path: var(--clip-hud); background: color-mix(in srgb, var(--color-cyber-cyan) 55%, var(--color-border)); }
+.frame { composes: surface from "../alive.module.css"; width: 100%; border-radius: var(--radius-large); overflow: hidden; }
 .panel {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);
-  padding: var(--space-5); clip-path: var(--clip-hud); font-family: var(--font-family-mono);
+  padding: var(--space-5); border-radius: var(--radius-large); font-family: var(--font-family-mono);
   background:
-    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--color-cyber-cyan) 5%, transparent) 3px 4px),
+    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--color-cyber-accent) 5%, transparent) 3px 4px),
     var(--color-surface-inset);
 }
 .panel p { margin: 0; }
 .title { margin: 0; font: var(--font-h2); font-family: var(--font-family-mono); color: var(--color-text-strong); }
 .status { font: var(--font-mono-label); color: var(--color-cyber-danger); letter-spacing: 0.08em; }
-.cipher { width: 100%; overflow: hidden; white-space: nowrap; font-size: clamp(18px, 5vw, 28px); line-height: 1.3; letter-spacing: 0.12em; color: var(--color-cyber-cyan); }
+.cipher { width: 100%; overflow: hidden; white-space: nowrap; font-size: clamp(18px, 5vw, 28px); line-height: 1.3; letter-spacing: 0.12em; color: var(--color-cyber-accent); }
 .note { color: var(--color-text-muted); }
 .countdown { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-.unit { display: flex; flex-direction: column-reverse; align-items: center; min-width: 56px; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pixel); }
+.unit { composes: surface from "../alive.module.css"; display: flex; flex-direction: column-reverse; align-items: center; min-width: 56px; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pixel); }
 .unit dt { font: var(--font-mono-label); color: var(--color-text-muted); }
 .unit dd { margin: 0; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--color-text-strong); }

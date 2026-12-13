@@ -1,9 +1,9 @@
-.badge {
+.badge { composes: control from "../alive.module.css";
   display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--space-2);
   font: var(--font-mono-label); border: 1px solid currentColor; border-radius: 999px;
   color: var(--color-text-muted); background: rgb(139 148 158 / 0.06); box-shadow: inset 0 1px 0 rgb(240 246 252 / 0.03);
 }
-.info { color: var(--color-info); background: rgb(88 166 255 / 0.08); }
+.info { color: var(--color-info); background: rgb(199 125 255 / 0.08); }
 .success { color: var(--color-green); background: rgb(63 185 80 / 0.09); }
 .warning { color: var(--color-warning); background: rgb(210 153 34 / 0.08); }
 .danger { color: var(--color-danger); background: rgb(248 81 73 / 0.08); }

@@ -10,7 +10,7 @@ body {
 ::selection { background: var(--color-accent-soft); color: var(--color-text-strong); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-#icerik :where(section, article) {
+#icerik :where(section:not([data-flat]), article) {
   transition:
     transform var(--motion-hover) var(--ease-out),
     border-color var(--motion-hover) var(--ease-out),
@@ -36,19 +36,19 @@ body {
   transition: transform var(--motion-hover) var(--ease-out), border-color var(--motion-hover) var(--ease-out), color var(--motion-hover) var(--ease-out), box-shadow var(--motion-hover) var(--ease-out);
 }
 #icerik a[href]::after { content: "↗"; font-family: var(--font-family-mono); font-size: 0.9em; opacity: 0.72; }
-#icerik a[href]:hover { color: var(--color-text-strong); border-color: var(--color-green); transform: translateY(-2px); box-shadow: 0 7px 20px rgb(1 4 9 / 0.28); }
+#icerik a[href]:hover { color: var(--color-text-strong); border-color: var(--color-cyber-accent); transform: translateY(-2px); box-shadow: var(--shadow-alive); }
 
 @media (hover: hover) and (pointer: fine) {
-  #icerik :where(section, article):hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--color-green) 34%, var(--color-border));
+  #icerik :where(section:not([data-flat]), article):hover {
+    transform: var(--lift-card);
+    border-color: color-mix(in srgb, var(--color-cyber-accent) 45%, var(--color-border));
     box-shadow: var(--shadow-card-hover);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  #icerik :where(section, article):hover { transform: none; }
+  #icerik :where(section:not([data-flat]), article):hover { transform: none; }
   #icerik a[href]:hover { transform: none; }
 }
 

@@ -1,5 +1,5 @@
 .overlay { position: fixed; inset: 0; background: rgba(1, 4, 9, 0.76); backdrop-filter: blur(6px); animation: fade var(--motion-micro) ease-out; }
-.content {
+.content { border-radius: var(--radius-default);
   position: fixed; z-index: 1; background: linear-gradient(145deg, var(--color-surface-1), #10151c); color: var(--color-text);
   border: 1px solid rgb(63 185 80 / 0.26); box-shadow: 0 24px 80px rgb(1 4 9 / 0.56), 0 0 0 1px rgb(63 185 80 / 0.05);
   padding: var(--space-5); overflow: auto; max-height: 100dvh;
