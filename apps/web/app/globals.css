@@ -1,0 +1,58 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font: var(--font-body);
+  font-family: var(--font-family-sans);
+}
+:where(button, input, select, textarea) { font: inherit; }
+::selection { background: var(--color-accent-soft); color: var(--color-text-strong); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+#icerik :where(section, article) {
+  transition:
+    transform var(--motion-hover) var(--ease-out),
+    border-color var(--motion-hover) var(--ease-out),
+    box-shadow var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out);
+}
+
+/* Çalışma alanında düz metin bağlantısı kullanılmaz; tüm yönlendirmeler görünür bir kontrol olarak sunulur. */
+#icerik a[href] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  color: var(--color-info);
+  background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface-1));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform var(--motion-hover) var(--ease-out), border-color var(--motion-hover) var(--ease-out), color var(--motion-hover) var(--ease-out), box-shadow var(--motion-hover) var(--ease-out);
+}
+#icerik a[href]::after { content: "↗"; font-family: var(--font-family-mono); font-size: 0.9em; opacity: 0.72; }
+#icerik a[href]:hover { color: var(--color-text-strong); border-color: var(--color-green); transform: translateY(-2px); box-shadow: 0 7px 20px rgb(1 4 9 / 0.28); }
+
+@media (hover: hover) and (pointer: fine) {
+  #icerik :where(section, article):hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--color-green) 34%, var(--color-border));
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  #icerik :where(section, article):hover { transform: none; }
+  #icerik a[href]:hover { transform: none; }
+}
+
+/* Klavye kullanıcıları için içeriğe-geç bağlantısı: yalnız odaklanınca görünür. */
+.skip-link { position: absolute; left: var(--space-3); top: -100px; z-index: 1000; padding: var(--space-2) var(--space-4); background: var(--color-surface-2); color: var(--color-text-strong); border: 1px solid var(--color-border); border-radius: var(--radius-default); }
+.skip-link:focus { top: var(--space-3); }
+[id="icerik"]:focus { outline: none; }

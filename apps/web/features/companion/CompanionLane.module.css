@@ -1,0 +1,25 @@
+.lane {
+  position: relative; z-index: 2; height: var(--companion-lane-h); overflow: hidden;
+  background:
+    linear-gradient(180deg, rgb(1 4 9 / 0.66), var(--color-surface-inset)),
+    repeating-linear-gradient(90deg, transparent 0 31px, rgb(63 185 80 / 0.08) 31px 32px);
+  border-top: 1px solid var(--color-border);
+  container-type: inline-size;
+}
+.ground { position: absolute; left: 0; right: 0; bottom: 9px; height: 3px; background: repeating-linear-gradient(90deg, var(--activity-2) 0 8px, var(--color-border) 8px 12px, transparent 12px 18px); box-shadow: 0 2px 0 var(--color-surface-2); }
+.actor { position: absolute; left: 0; bottom: 12px; transform: translateX(16cqw); transform-origin: 50% 100%; pointer-events: none; }
+.patrol { animation: patrol 4.2s steps(50) 1 forwards; }
+.wander { animation: wander 14s steps(100) infinite; }
+@keyframes patrol { from { transform: translateX(8cqw) scaleX(1); } to { transform: translateX(16cqw) scaleX(1); } }
+@keyframes wander {
+  0% { transform: translateX(16cqw) scaleX(1); }
+  46% { transform: translateX(60cqw) scaleX(1); }
+  50% { transform: translateX(60cqw) scaleX(-1); }
+  96% { transform: translateX(16cqw) scaleX(-1); }
+  100% { transform: translateX(16cqw) scaleX(1); }
+}
+.lane[data-paused] .actor, .lane[data-paused] .actor * { animation-play-state: paused !important; }
+.bubble { position: absolute; right: var(--space-4); top: 50%; transform: translateY(-50%); margin: 0; max-width: 34%; padding: var(--space-1) var(--space-2); font: var(--font-small); color: var(--color-text); background: rgb(22 27 34 / 0.92); border: 1px solid var(--color-border); border-radius: var(--radius-pixel); }
+.bubble:empty { display: none; }
+@media (max-width: 767px) { .wander { animation-duration: 10s; } .bubble { max-width: 48%; } }
+@media (prefers-reduced-motion: reduce) { .patrol, .wander { animation: none; transform: translateX(16cqw); } }

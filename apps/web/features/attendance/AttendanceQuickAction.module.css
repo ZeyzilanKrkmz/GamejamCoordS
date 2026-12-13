@@ -1,0 +1,4 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; }
+.help { margin: 0; font: var(--font-small); color: var(--color-text-muted); max-width: 32ch; }
+.link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-4); font-weight: 600; color: #fff; background: var(--color-green-strong); border-radius: var(--radius-default); text-decoration: none; }
+@media (pointer: coarse) { .link { min-height: var(--target-size); } }

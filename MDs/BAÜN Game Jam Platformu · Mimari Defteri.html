@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BAÜN Game Jam Platformu · Mimari Defteri v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f6f1e4; --paper-2:#efe7d3; --ink:#1d1b18; --ink-2:#4a453c;
+    --line:#cfc4a8; --red:#c8402f; --blue:#2c5d9e; --green:#2f7d4f;
+    --yellow:#ffe066; --pink:#ffb3c1; --mint:#b8f2d0; --sky:#bfe0ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      linear-gradient(90deg, transparent 63px, rgba(200,64,47,.35) 63px, rgba(200,64,47,.35) 65px, transparent 65px),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(44,93,158,.13) 31px 32px),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Patrick Hand", "Kalam", cursive;
+    font-size:19px; line-height:1.55;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:40px 28px 80px 96px}
+  h1,h2,h3{font-family:"Caveat", cursive; font-weight:700; margin:0}
+  h1{font-size:64px; line-height:1}
+  h2{font-size:44px; margin-top:8px}
+  h3{font-size:30px; margin:18px 0 6px}
+  .stamp{display:inline-block; font-family:"JetBrains Mono", monospace; font-size:12px; letter-spacing:.08em;
+    border:2px solid var(--red); color:var(--red); padding:3px 8px; transform:rotate(-3deg); border-radius:4px}
+  .lead{font-size:19px; max-width:880px; color:var(--ink-2)}
+  mark{background:linear-gradient(100deg, transparent 2%, var(--yellow) 4%, var(--yellow) 96%, transparent 98%); padding:0 3px}
+  code, .mono{font-family:"JetBrains Mono", monospace; font-size:.86em}
+  code{background:rgba(29,27,24,.06); padding:1px 5px; border-radius:4px}
+
+  nav.toc{display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 10px}
+  nav.toc a{color:var(--ink); text-decoration:none; font-size:16px; padding:4px 12px; background:#fffdf6;
+    border:2px solid var(--ink); border-radius:255px 15px 225px 15px/15px 225px 15px 255px; box-shadow:3px 3px 0 var(--ink)}
+  nav.toc a:hover{background:var(--yellow)}
+  nav.toc a:focus-visible{outline:3px dashed var(--blue); outline-offset:3px}
+
+  section.sheet{
+    position:relative; margin:46px 0; padding:26px 28px 30px; background:#fffdf6;
+    border:2.5px solid var(--ink);
+    border-radius:255px 18px 225px 18px/18px 225px 18px 255px;
+    box-shadow:6px 7px 0 rgba(29,27,24,.85);
+  }
+  section.sheet:nth-of-type(even){transform:rotate(.25deg)}
+  section.sheet:nth-of-type(odd){transform:rotate(-.2deg)}
+  .tape{position:absolute; top:-14px; left:50%; width:120px; height:26px; transform:translateX(-50%) rotate(-2deg);
+    background:rgba(255,224,102,.75); border-left:2px dashed rgba(0,0,0,.08); border-right:2px dashed rgba(0,0,0,.08)}
+  .num{font-family:"Caveat"; font-size:26px; color:var(--red); margin-right:6px}
+  .diagram{overflow-x:auto; padding:10px 0; text-align:center}
+  .diagram svg{max-width:100%; height:auto}
+  .diagram.wide svg{max-width:none}
+  .note{border-left:4px solid var(--blue); padding:6px 14px; margin:14px 0; background:rgba(191,224,255,.35);
+    border-radius:0 12px 12px 0}
+  .note.warn{border-color:var(--red); background:rgba(255,179,193,.3)}
+  .note.ok{border-color:var(--green); background:rgba(184,242,208,.35)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr} .wrap{padding-left:28px} h1{font-size:46px}}
+  .card{border:2px solid var(--ink); border-radius:15px 225px 15px 255px/255px 15px 225px 15px; padding:12px 16px; background:#fff}
+  .card h4{font-family:"Caveat"; font-size:24px; margin:0 0 4px}
+  ul.tight{margin:6px 0; padding-left:20px} ul.tight li{margin:2px 0}
+
+  pre.tree{font-family:"JetBrains Mono", monospace; font-size:13.5px; line-height:1.6; background:#1d1b18; color:#f6f1e4;
+    padding:18px 20px; border-radius:12px; overflow-x:auto; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--yellow)}
+  pre.tree .c{color:#9fd3a8} pre.tree .d{color:#ffe066} pre.tree .k{color:#ffb3c1}
+
+  table.matrix{width:100%; border-collapse:separate; border-spacing:0; font-size:15px; background:#fff}
+  table.matrix th, table.matrix td{border-bottom:1.5px dashed var(--line); padding:7px 8px; text-align:center}
+  table.matrix th{font-family:"Caveat"; font-size:20px; position:sticky; top:0; background:#fffdf6; border-bottom:2.5px solid var(--ink)}
+  table.matrix td:first-child, table.matrix th:first-child{text-align:left}
+  table.matrix tr:hover td{background:rgba(255,224,102,.25)}
+  .y{color:var(--green); font-weight:700} .p{color:var(--blue); font-weight:700} .n{color:#b5ab92}
+  .legend span{margin-right:16px}
+  .scroll{overflow-x:auto}
+
+  table.map{width:100%; border-collapse:collapse; font-size:15px}
+  table.map th,table.map td{border:1.5px solid var(--ink); padding:7px 10px; vertical-align:top; text-align:left; background:#fff}
+  table.map th{font-family:"Caveat"; font-size:21px; background:var(--paper-2)}
+
+  .phases{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  @media (max-width:980px){.phases{grid-template-columns:repeat(2,1fr)}}
+  .phase{border:2px solid var(--ink); padding:12px 14px; background:#fff; border-radius:12px 40px 12px 30px/30px 12px 40px 12px; position:relative}
+  .phase .tag{position:absolute; top:-12px; right:12px; background:var(--ink); color:var(--yellow); font-family:"JetBrains Mono"; font-size:11px; padding:2px 8px; border-radius:20px}
+  .phase h4{font-family:"Caveat"; font-size:24px; margin:4px 0}
+  .phase:nth-child(4n+1){background:#fff8d6} .phase:nth-child(4n+2){background:#e8f4ff}
+  .phase:nth-child(4n+3){background:#eafaf0} .phase:nth-child(4n+4){background:#ffeef1}
+  footer{margin-top:50px; color:var(--ink-2); font-size:15px; text-align:center}
+  .loading{font-family:"JetBrains Mono"; font-size:13px; color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="stamp">MİMARİ DEFTERİ · v0.1 · 08.12.2026</span>
+  <h1 style="margin-top:14px">BAÜN Game Jam &amp; Kamp Platformu</h1>
+  <p class="lead">Kararlaştırılan yığın: <mark>pnpm + Turborepo monorepo</mark> · <b>Next.js 16</b> (arayüz) · <b>NestJS 12</b> (API) ·
+    <b>pg-boss worker</b> · <b>PostgreSQL</b> · <b>Drizzle ORM</b> · <b>Better Auth</b> · S3 uyumlu depolama · Coolify/Docker.
+    Her şema ayrı bir sayfa; yukarıdan aşağı “sistem → katman → akış → veri → yetki → plan” sırasıyla okunur.</p>
+  <nav class="toc" aria-label="İçindekiler">
+    <a href="#s1">1 · Sistem</a><a href="#s2">2 · Monorepo</a><a href="#s3">3 · İstek hattı</a>
+    <a href="#s4">4 · Başvuru</a><a href="#s5">5 · Kabul &amp; kota</a><a href="#s6">6 · Etkinlik yaşamı</a>
+    <a href="#s7">7 · Tema kilidi</a><a href="#s8">8 · Oyun teslimi</a><a href="#s9">9 · ER taslağı</a>
+    <a href="#s10">10 · Yetki matrisi</a><a href="#s11">11 · Test eşlemesi</a><a href="#s12">12 · Yol haritası</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section class="sheet" id="s1"><div class="tape"></div>
+  <h2><span class="num">01</span>Sistem bağlam şeması</h2>
+  <p>Tarayıcı yalnızca ana alan adıyla konuşur; Traefik <code>/api/*</code> yolunu NestJS'e yönlendirir. Böylece oturum cookie'si
+    <b>first-party</b>, <code>HttpOnly · Secure · SameSite=Lax</code> kalır ve CORS'a hiç gerek kalmaz. HTML5 oyunlar
+    <mark>tamamen ayrı bir alan adından</mark> servis edilir.</p>
+  <div class="diagram wide" data-diagram="system"><span class="loading">çiziliyor…</span></div>
+  <div class="grid2">
+    <div class="note ok"><b>Neden Redis yok?</b> Kuyruk (pg-boss), oturum (Better Auth), hız sınırlama sayaçları ve SSE yayını
+      (<code>LISTEN/NOTIFY</code>) PostgreSQL üzerinde. Tek kişilik ekip için işletilecek servis sayısı minimumda.</div>
+    <div class="note warn"><b>Harici servis kesintisi:</b> GitHub API ve SMTP çağrıları yalnızca worker'da, zaman aşımı + üstel
+      yeniden deneme ile yapılır. GitHub verisi DB'de önbelleklenir; API düşerse son bilinen değer gösterilir.</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sheet" id="s2"><div class="tape"></div>
+  <h2><span class="num">02</span>Monorepo ve modül düzeni</h2>
+  <div class="grid2">
+<pre class="tree"><span class="d">baun-gamejam/</span>
+├─ <span class="d">apps/</span>
+│  ├─ <span class="k">web/</span>        <span class="c"># Next.js 16 · App Router</span>
+│  │  ├─ app/(site)            <span class="c"># etkinlik vitrini, arşiv</span>
+│  │  ├─ app/(auth)            <span class="c"># giriş, aktivasyon</span>
+│  │  ├─ app/panel/[event]/... <span class="c"># rol bazlı paneller</span>
+│  │  ├─ features/             <span class="c"># özellik dilimleri</span>
+│  │  └─ ui/                   <span class="c"># kendi tasarım sistemi</span>
+│  ├─ <span class="k">api/</span>        <span class="c"># NestJS 12 · REST /api/v1</span>
+│  │  └─ src/modules/&lt;modül&gt;/
+│  │       controller · service · repository
+│  │       policy · dto · *.spec.ts
+│  └─ <span class="k">worker/</span>     <span class="c"># pg-boss tüketicileri</span>
+├─ <span class="d">packages/</span>
+│  ├─ db/          <span class="c"># Drizzle şema, migrasyon, seed</span>
+│  ├─ contracts/   <span class="c"># Zod şemaları = ortak tipler</span>
+│  ├─ auth/        <span class="c"># Better Auth yapılandırması</span>
+│  ├─ theme-engine/<span class="c"># tema JSON → CSS değişkenleri</span>
+│  ├─ ui-tokens/   <span class="c"># renk, tipografi, boşluk</span>
+│  └─ config/      <span class="c"># tsconfig, oxlint, prettier</span>
+├─ <span class="d">infra/</span>          <span class="c"># compose (dev/test), Dockerfile, yedek</span>
+├─ <span class="d">e2e/</span>            <span class="c"># Playwright + k6</span>
+└─ <span class="d">docs/</span>           <span class="c"># mimari, ER, yetki, tehdit, test</span></pre>
+    <div>
+      <h3>API modülleri (dokümandaki 01–20 ile eşleşir)</h3>
+      <div class="card">
+        <ul class="tight">
+          <li><b>identity</b> · kullanıcı, rol atama, profil (01)</li>
+          <li><b>events · themes · settings</b> · etkinlik, aşama, tema sürümü (02, 20)</li>
+          <li><b>applications · forms · selection</b> · başvuru, kriter, sıralama (03, 04)</li>
+          <li><b>admissions · invitations</b> · kabul, onay, yedek davet (05)</li>
+          <li><b>trainings · materials · qa</b> · kamp programı (06)</li>
+          <li><b>payroll</b> · tarife, süre onayı, hakediş defteri (07)</li>
+          <li><b>attendance</b> · QR / manuel yoklama (08)</li>
+          <li><b>creative-inputs · teams</b> · girdi, takım algoritması (09, 10)</li>
+          <li><b>jam · tasks · devlog · support</b> (11)</li>
+          <li><b>submissions · games</b> · sürümlü teslim, HTML5 (12)</li>
+          <li><b>judging · voting · awards</b> (13)</li>
+          <li><b>notifications · media · certificates</b> (14–16)</li>
+          <li><b>budget · sponsors · inventory</b> (17)</li>
+          <li><b>archive · reports · audit · files</b> (18, 19, 23, 24)</li>
+        </ul>
+      </div>
+      <div class="note">Kural: modüller birbirinin <b>repository</b>'sine dokunmaz; yalnızca dışa açılan <b>service</b> arayüzlerini çağırır.
+        Canlı kod değişikliği sorusunda “hangi dosyaya dokunurum” cevabı her zaman tek modül olur.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sheet" id="s3"><div class="tape"></div>
+  <h2><span class="num">03</span>Bir API isteğinin yolculuğu</h2>
+  <p>Her istek aynı güvenlik hattından geçer. Yetki <b>iki katmanlı</b>: Guard “bu etkinlikte bu role sahip mi?”, Policy “bu kaynak
+    onun mu / ona açık mı?” sorusunu sorar (IDOR/BOLA koruması).</p>
+  <div class="diagram" data-diagram="pipeline"><span class="loading">çiziliyor…</span></div>
+</section>
+
+<!-- 4 -->
+<section class="sheet" id="s4"><div class="tape"></div>
+  <h2><span class="num">04</span>Başvuru akışı</h2>
+  <div class="diagram" data-diagram="apply"><span class="loading">çiziliyor…</span></div>
+  <div class="note">Üniversite e-posta alan adı, form alanları, zorunluluklar ve fakülte/bölüm listesi <b>etkinliğin form sürümünde</b>
+    tutulur; kodda sabit değer yoktur. OBS entegrasyonu varsayılmaz: doğrulama = kurumsal e-posta + transkript incelemesi.</div>
+</section>
+
+<!-- 5 -->
+<section class="sheet" id="s5"><div class="tape"></div>
+  <h2><span class="num">05</span>Kabul, son kontenjan yarışı ve e-posta outbox</h2>
+  <p>Kabul testi 01–04'ün kalbi: iki organizatör aynı anda son kontenjana kabul verirse yalnızca biri geçer; e-posta hata verirse
+    kabul kaydı silinmez, iş kuyrukta yeniden denenir.</p>
+  <div class="diagram" data-diagram="admission"><span class="loading">çiziliyor…</span></div>
+</section>
+
+<!-- 6 -->
+<section class="sheet" id="s6"><div class="tape"></div>
+  <h2><span class="num">06</span>Etkinlik yaşam döngüsü</h2>
+  <div class="diagram" data-diagram="lifecycle"><span class="loading">çiziliyor…</span></div>
+  <div class="note ok">Arşive geçişte etkinlik, o anki <b>tema sürümüne</b> ve <b>kural sürümüne</b> kilitlenir. Yeni etkinlik
+    “önceki ayarlardan kopyala” dediğinde kayıtlar <i>kopyalanır</i>, paylaşılmaz; geçmiş asla değişmez.</div>
+</section>
+
+<!-- 7 -->
+<section class="sheet" id="s7"><div class="tape"></div>
+  <h2><span class="num">07</span>Zaman kilitli içerik: yarışma teması ve sonuçlar</h2>
+  <div class="diagram" data-diagram="reveal"><span class="loading">çiziliyor…</span></div>
+  <div class="note warn">Tema metni Next.js'e build sırasında da, SSR önbelleğine de girmez; yalnızca API, <b>veritabanı saatine</b>
+    göre karar verir. İstemci saati değiştirmek işe yaramaz.</div>
+</section>
+
+<!-- 8 -->
+<section class="sheet" id="s8"><div class="tape"></div>
+  <h2><span class="num">08</span>Oyun teslimi ve HTML5 izolasyonu</h2>
+  <div class="diagram" data-diagram="submit"><span class="loading">çiziliyor…</span></div>
+  <div class="grid2">
+    <div class="card"><h4>play alan adı kuralları</h4>
+      <ul class="tight">
+        <li>Ana siteyle aynı eTLD+1 değil (alt alan adı değil)</li>
+        <li>Hiç cookie set etmez, oturum tanımaz</li>
+        <li><code>CSP: frame-ancestors &lt;ana alan&gt;</code></li>
+        <li>Statik dosya; sunucu tarafında hiçbir şey çalışmaz</li>
+      </ul></div>
+    <div class="card"><h4>zip kontrolleri</h4>
+      <ul class="tight">
+        <li>Toplam açılmış boyut + dosya sayısı sınırı (zip bomb)</li>
+        <li><code>../</code> ve mutlak yol reddi (path traversal)</li>
+        <li>Uzantı izin listesi, ClamAV taraması</li>
+        <li>Sürüm klasörü değişmez; yeni yükleme = yeni sürüm</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sheet" id="s9"><div class="tape"></div>
+  <h2><span class="num">09</span>ER taslağı (üç parça)</h2>
+  <p>Tablolar alan bazında üçe bölündü. Tabloların sağ sütunundaki notlar <b>veritabanı seviyesindeki</b> bütünlük kurallarıdır (UK = unique). Geniş şemalar yatay kaydırılabilir.</p>
+  <h3>9a · Kimlik, etkinlik, başvuru, kabul</h3>
+  <div class="diagram wide" data-diagram="er1"><span class="loading">çiziliyor…</span></div>
+  <h3>9b · Eğitim, yoklama, hakediş</h3>
+  <div class="diagram wide" data-diagram="er2"><span class="loading">çiziliyor…</span></div>
+  <h3>9c · Takım, teslim, jüri, oy, belge</h3>
+  <div class="diagram wide" data-diagram="er3"><span class="loading">çiziliyor…</span></div>
+</section>
+
+<!-- 10 -->
+<section class="sheet" id="s10"><div class="tape"></div>
+  <h2><span class="num">10</span>Yetki matrisi (ilk taslak)</h2>
+  <p class="legend"><span class="y">●</span> tam yetki &nbsp; <span class="p">◐</span> yalnızca kendi kaydı / atandığı etkinlik &nbsp; <span class="n">—</span> yok.
+    Tüm roller <b>etkinlik bazlıdır</b>; sistem yöneticisi hariç.</p>
+  <div class="scroll">
+  <table class="matrix">
+    <thead><tr><th>Yetenek</th><th>Sistem yön.</th><th>Organizatör</th><th>Eğitmen</th><th>Yrd. eğitmen</th><th>Jüri</th><th>Katılımcı</th><th>Başvuru sahibi</th><th>Ziyaretçi</th></tr></thead>
+    <tbody>
+      <tr><td>Etkinlik oluştur / organizatör ata</td><td class="y">●</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Tema, form, kural, kontenjan ayarı</td><td class="y">●</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Başvuru yap / güncelle</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td></tr>
+      <tr><td>Transkript görüntüle</td><td class="y">●</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td></tr>
+      <tr><td>Aday puanla / özel not</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Kabul / ret / yedek davet</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Eğitim materyali paylaş / soru cevapla</td><td class="n">—</td><td class="p">◐</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Gerçekleşen süreyi onayla / ödeme durumu</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Hakediş görüntüle</td><td class="y">●</td><td class="p">◐</td><td class="p">◐ kendi</td><td class="p">◐ kendi</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Yoklama al</td><td class="n">—</td><td class="p">◐</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Yoklamaya katıl / devamını gör</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Takım oluştur / manuel değişiklik</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Takım alanı, görev, devlog, teslim</td><td class="n">—</td><td class="p">◐ izle</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐ kendi takımı</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Destek talebi yanıtla</td><td class="n">—</td><td class="p">◐</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Jüri puanı ver / düzenle (taslak)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐ kendi</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Oyun yayınla / sonuç ilanı</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Halkın favorisi oyu</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">●</td><td class="y">●</td><td class="p">◐ girişli</td></tr>
+      <tr><td>Medya paylaş / yorum</td><td class="n">—</td><td class="y">●</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">●</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Moderasyon</td><td class="y">●</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Bütçe, sponsor, envanter</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Sertifika doğrula / arşiv gez</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr>
+      <tr><td>Kullanıcı aktif/pasif, denetim kaydı</td><td class="y">●</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">Sistem yöneticisi bilinçli olarak <b>aday puanlama ve jüri</b> işlemlerinden ayrı tutuldu (görevler ayrılığı). Gerekirse kendine
+    etkinlik bazlı organizatör rolü atar; bu atama denetim kaydına düşer.</div>
+</section>
+
+<!-- 11 -->
+<section class="sheet" id="s11"><div class="tape"></div>
+  <h2><span class="num">11</span>Kritik kabul testleri → mekanizma</h2>
+  <table class="map">
+    <thead><tr><th>Test</th><th>Mekanizma</th><th>Katman</th></tr></thead>
+    <tbody>
+      <tr><td>Mükerrer başvuru</td><td><code>UNIQUE(event_id, student_no)</code> + <code>UNIQUE(event_id, user_id)</code></td><td>DB</td></tr>
+      <tr><td>Son kontenjanda iki eş zamanlı kabul</td><td><code>SELECT … FOR UPDATE</code> kontenjan satırı, sayım transaction içinde</td><td>DB + servis</td></tr>
+      <tr><td>Önceki ret tanınır</td><td>öğrenci no + e-posta ile geçmiş <code>applications</code> eşleşmesi, puana öncelik bonusu (ayar)</td><td>servis</td></tr>
+      <tr><td>E-posta hatasında kabul korunur</td><td>outbox: kabul + <code>pgboss.send</code> aynı transaction; <code>email_deliveries</code> durum tablosu</td><td>worker</td></tr>
+      <tr><td>Geçici şifre yeniden kullanılamaz</td><td>token yalnızca hash olarak saklanır, <code>used_at</code> dolunca geçersiz, süreli</td><td>auth</td></tr>
+      <tr><td>Başkasının transkripti</td><td>Policy + 60 sn'lik imzalı URL, bucket herkese kapalı</td><td>policy + S3</td></tr>
+      <tr><td>Süresi dolmuş QR / mükerrer yoklama</td><td>HMAC imzalı, 30–60 sn dönen QR; <code>UNIQUE(session_id, user_id)</code></td><td>DB + servis</td></tr>
+      <tr><td>Yetersiz tasarımcıda tutarsız takım</td><td>algoritma önce kural uygunluğunu doğrular, uygun değilse üretmez ve nedenini döner</td><td>servis</td></tr>
+      <tr><td>Tema erken okunamaz</td><td>API'de <code>now() ≥ reveal_at</code> kontrolü, istemciye hiç gönderilmez</td><td>servis</td></tr>
+      <tr><td>Ayrılan üyenin yetkisi</td><td><code>team_members.left_at</code>; Policy aktif üyeliğe bakar, oturum önbelleği yok</td><td>policy</td></tr>
+      <tr><td>Süre sonrası teslim</td><td>sunucu saati + uzatma tablosu; kesinleşmiş sürüm kilitli</td><td>servis + DB</td></tr>
+      <tr><td>Başka jürinin puanı / hatalı ağırlık</td><td>Policy <code>jury_id = me</code>; ağırlık toplamı ve aralık Zod + <code>CHECK</code></td><td>policy + DB</td></tr>
+      <tr><td>Onaylı hakediş korunur / düzeltme denetlenir</td><td>tarife anlık kopyası; düzeltme = yeni defter satırı + audit</td><td>DB</td></tr>
+      <tr><td>Zararlı dosya</td><td>magic byte + uzantı + boyut + ClamAV</td><td>worker</td></tr>
+      <tr><td>Yeni tema eskiyi etkilemez</td><td>değişmez <code>event_theme_versions</code></td><td>DB</td></tr>
+      <tr><td>GitHub kesintisi</td><td>yalnızca worker çağırır, önbellek + devre kesici</td><td>worker</td></tr>
+      <tr><td>İptal belge geçersiz</td><td><code>certificates.revoked_at</code>, doğrulama sayfası kontrol eder</td><td>DB</td></tr>
+      <tr><td>Eş zamanlı oylar tutarlı</td><td><code>UNIQUE(event_id, voter_id)</code> + hız sınırı; sayım sorgudan, sayaç kolonundan değil</td><td>DB</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 12 -->
+<section class="sheet" id="s12"><div class="tape"></div>
+  <h2><span class="num">12</span>Tek kişilik yol haritası</h2>
+  <p>Sıralama puan tablosuna göre yapıldı: önce güvenlik ve mimari iskelet (35 puan), sonra fonksiyonlar dikey dilimler halinde.
+    Her faz <b>çalışan + test edilmiş</b> biter; “yalnızca arayüz” özellik bırakılmaz.</p>
+  <div class="phases">
+    <div class="phase"><span class="tag">F0</span><h4>İskelet</h4><ul class="tight"><li>monorepo, compose (pg, mailpit, s3)</li><li>CI: lint, typecheck, test, gitleaks</li><li>Coolify staging</li></ul></div>
+    <div class="phase"><span class="tag">F1</span><h4>Kimlik &amp; etkinlik</h4><ul class="tight"><li>Better Auth, roller, guard/policy</li><li>etkinlik, aşama, tema motoru</li><li>audit log</li></ul></div>
+    <div class="phase"><span class="tag">F2</span><h4>Başvuru &amp; kabul</h4><ul class="tight"><li>dinamik form, dosya hattı</li><li>puanlama, sıralama, asil/yedek</li><li>kabul, outbox, aktivasyon</li></ul></div>
+    <div class="phase"><span class="tag">F3</span><h4>Kamp</h4><ul class="tight"><li>eğitim takvimi, materyal, S/C</li><li>QR yoklama, devam oranı</li><li>hakediş defteri</li></ul></div>
+    <div class="phase"><span class="tag">F4</span><h4>Jam</h4><ul class="tight"><li>yaratıcı girdi, takım algoritması</li><li>tema kilidi, görev, devlog, destek</li><li>sürümlü teslim, HTML5 sandbox</li></ul></div>
+    <div class="phase"><span class="tag">F5</span><h4>Değerlendirme</h4><ul class="tight"><li>jüri kriterleri, puan, eşitlik</li><li>halkın favorisi</li><li>sertifika + QR doğrulama</li></ul></div>
+    <div class="phase"><span class="tag">F6</span><h4>Sosyal &amp; arşiv</h4><ul class="tight"><li>duyuru, bildirim, şablonlar</li><li>medya duvarı, moderasyon</li><li>bütçe, sponsor, arşiv, raporlar</li></ul></div>
+    <div class="phase"><span class="tag">F7</span><h4>Sertleştirme</h4><ul class="tight"><li>ZAP, k6, Playwright E2E</li><li>3+ örnek etkinlik seed'i</li><li>dokümanlar, yedek/geri yükleme</li></ul></div>
+  </div>
+</section>
+
+<footer>Bu defter bir sonraki adımda UI/UX akışları ve tasarım dili kararlarıyla genişletilecek.</footer>
+</div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+mermaid.initialize({
+  startOnLoad:false, look:"handDrawn", handDrawnSeed:7, securityLevel:"strict",
+  theme:"base",
+  fontFamily:"Patrick Hand, Kalam, cursive",
+  themeVariables:{
+    fontFamily:"Patrick Hand, Kalam, cursive", fontSize:"18px",
+    primaryColor:"#fff8d6", primaryTextColor:"#1d1b18", primaryBorderColor:"#1d1b18",
+    secondaryColor:"#e8f4ff", tertiaryColor:"#eafaf0",
+    lineColor:"#1d1b18", clusterBkg:"#fbf7ec", clusterBorder:"#8a7f66",
+    noteBkgColor:"#ffe066", noteBorderColor:"#1d1b18",
+    actorBkg:"#fff8d6", actorBorder:"#1d1b18", signalColor:"#1d1b18", signalTextColor:"#1d1b18",
+    labelBoxBkgColor:"#ffb3c1", labelBoxBorderColor:"#1d1b18",
+    edgeLabelBackground:"#fffdf6"
+  },
+  flowchart:{curve:"basis", htmlLabels:true, padding:12},
+  er:{layoutDirection:"TB"}
+});
+
+const D = {
+system: `flowchart LR
+  subgraph K["Kullanıcılar"]
+    U1(["Ziyaretçi · Aday"])
+    U2(["Katılımcı · Eğitmen · Jüri"])
+    U3(["Organizatör · Sistem yön."])
+  end
+  subgraph C["Coolify · Traefik · HTTPS"]
+    WEB["apps/web<br/>Next.js 16 · SSR"]
+    API["apps/api<br/>NestJS 12 · /api/v1<br/>Better Auth · Guard · Policy"]
+    WRK["apps/worker<br/>pg-boss tüketicileri<br/>e-posta · PDF · tarama · zip"]
+  end
+  PG[("PostgreSQL<br/>veri · oturum · kuyruk<br/>LISTEN/NOTIFY")]
+  subgraph S3["S3 uyumlu depolama"]
+    PRIV[["özel: transkript, rapor"]]
+    PUB[["genel: kapak, medya, tema"]]
+    GAME[["oyun: açılmış HTML5 build"]]
+  end
+  PLAY["play alan adı<br/>ayrı origin · cookie yok"]
+  AV["ClamAV"]
+  SMTP["SMTP sağlayıcı"]
+  GH["GitHub API"]
+  U1 --> WEB
+  U2 --> WEB
+  U3 --> WEB
+  WEB -- "/api/* · HttpOnly cookie" --> API
+  API --> PG
+  WRK --> PG
+  API -- "imzalı URL" --> PRIV
+  API --> PUB
+  WRK --> GAME
+  WRK --> AV
+  WRK --> SMTP
+  WRK -- "önbellek · devre kesici" --> GH
+  GAME --> PLAY
+  WEB -. "iframe sandbox" .-> PLAY`,
+
+pipeline: `flowchart TD
+  R["HTTP isteği"] --> H["Helmet · güvenlik başlıkları<br/>HSTS · CSP · nosniff"]
+  H --> RL["Hız sınırlama<br/>IP + kullanıcı · girişte sıkı"]
+  RL --> SES["Better Auth oturum çözümü<br/>DB oturumu · anında iptal"]
+  SES --> CSRF["CSRF + Origin kontrolü<br/>yalnızca değiştiren isteklerde"]
+  CSRF --> G["RoleGuard<br/>user · event · role"]
+  G --> V["Zod doğrulama pipe'ı<br/>packages/contracts"]
+  V --> CT["Controller<br/>yalnızca HTTP eşlemesi"]
+  CT --> S["Service<br/>iş kuralı · transaction"]
+  S --> P["Policy<br/>kaynak sahipliği · IDOR/BOLA"]
+  P --> RP["Repository · Drizzle<br/>parametreli sorgu"]
+  RP --> DB[("PostgreSQL<br/>UNIQUE · FK · CHECK")]
+  S --> AU["audit_log<br/>yalnızca ekleme"]
+  S --> Q["pg-boss işi<br/>aynı transaction"]
+  ERR["Global hata filtresi<br/>güvenli mesaj + correlationId"] -.-> CT`,
+
+apply: `flowchart TD
+  A["Aday kayıt olur<br/>kurumsal e-posta alan adı · ayardan"] --> B["Doğrulama bağlantısı<br/>süreli · tek kullanımlık"]
+  B --> C["Dinamik başvuru formu<br/>etkinliğin form sürümünden"]
+  C --> D{"İstemci + sunucu<br/>Zod doğrulaması"}
+  D -- "hata" --> C
+  D -- "geçerli" --> E["Transkript yükleme<br/>imzalı URL · PDF · en fazla 10 MB"]
+  E --> F["Worker: magic byte + ClamAV"]
+  F -- "zararlı" --> X["Dosya reddedildi · bildirim"]
+  F -- "temiz" --> G["Başvuru kaydı<br/>UNIQUE event + öğrenci no"]
+  G --> H["Geçmiş ret eşleşmesi<br/>öğrenci no + e-posta"]
+  G --> I["Başvuru alındı e-postası · kuyruk"]
+  G --> J["Son tarihe kadar düzenleme<br/>durum takibi"]
+  H --> K["Değerlendirme havuzu<br/>bağımsız puan · özel not"]
+  K --> L["Ağırlıklı sıralama<br/>sınıf ve ret önceliği · ayardan"]
+  L --> M["Asil / yedek liste<br/>gerekçeli manuel düzeltme"]`,
+
+admission: `sequenceDiagram
+  autonumber
+  actor A as Organizatör A
+  actor B as Organizatör B
+  participant API as AdmissionService
+  participant DB as PostgreSQL
+  participant W as Worker
+  participant M as SMTP
+  par aynı anda
+    A->>API: Aday 1'i kabul et
+  and
+    B->>API: Aday 2'yi kabul et
+  end
+  API->>DB: BEGIN · kontenjan satırı FOR UPDATE
+  Note over DB: B isteği kilitte bekler
+  API->>DB: kabul sayısı < kontenjan ise INSERT admission
+  API->>DB: hesap + aktivasyon token hash'i
+  API->>DB: pgboss.send mail.acceptance (aynı tx)
+  API->>DB: COMMIT
+  API-->>A: 200 kabul edildi
+  API->>DB: B: kilit alındı · sayım dolu
+  API-->>B: 409 kontenjan dolu · yedek öner
+  W->>DB: işi al (SKIP LOCKED)
+  W->>M: kabul e-postası
+  alt SMTP hatası
+    M--xW: hata
+    W->>DB: delivery = failed · üstel bekleme ile tekrar
+  else başarılı
+    W->>DB: delivery = sent
+  end`,
+
+lifecycle: `stateDiagram-v2
+  state "Taslak" as draft
+  state "Yayında" as live {
+    state "Başvuru" as s1
+    state "Seçim" as s2
+    state "Kabul ve onay" as s3
+    state "Eğitim kampı" as s4
+    state "Game Jam" as s5
+    state "Jüri" as s6
+    state "Sonuç" as s7
+    [*] --> s1
+    s1 --> s2
+    s2 --> s3
+    s3 --> s4
+    s4 --> s5
+    s5 --> s6
+    s6 --> s7
+  }
+  state "Tamamlandı" as done
+  state "Arşiv" as arch
+  [*] --> draft
+  draft --> live: ön izleme sonrası yayınla
+  live --> done
+  done --> arch: tema ve kurallar dondurulur
+  arch --> [*]`,
+
+reveal: `flowchart LR
+  REQ["GET /events/:id/jam-theme"] --> CHK{"DB saati ≥ reveal_at<br/>+ katılımcı rolü?"}
+  CHK -- "hayır" --> NO["403 · içerik hiç dönmez"]
+  CHK -- "evet" --> OK["Tema + kurallar"]
+  JOB["pg-boss zamanlanmış iş<br/>reveal_at anında"] --> N["Bildirim + canlı duvar SSE"]
+  EXT["Süre uzatma kaydı"] --> DL["Teslim son tarihi<br/>= bitiş + uzatma"]
+  RES["results_at"] --> PUBR["Sonuçlar herkese açılır"]`,
+
+submit: `flowchart TD
+  T["Takım: yeni sürüm yükler (zip)"] --> DL{"Son tarih<br/>sunucu saati + uzatma"}
+  DL -- "geçti" --> NO["423 kilitli"]
+  DL -- "açık" --> UP["Özel bucket · kota kontrolü"]
+  UP --> W1["Worker: ClamAV<br/>zip bomb + path traversal"]
+  W1 --> W2["Uzantı izin listesi<br/>index.html var mı?"]
+  W2 --> W3["oyun bucket'ına aç<br/>/g/:submission/:version/"]
+  W3 --> V["submission_versions kaydı<br/>zaman damgası · hash"]
+  V --> FIN["Jüri sürümü kesinleştirilir"]
+  FIN --> APR["Organizatör onayı · yayın"]
+  APR --> PAGE["Kalıcı oyun sayfası · ana alan"]
+  PAGE -.-> IF["iframe sandbox: allow-scripts<br/>allow-pointer-lock · src = play alanı"]`,
+
+er1: `erDiagram
+  users ||--o{ event_roles : "sahip"
+  events ||--o{ event_roles : "atar"
+  events ||--o{ event_theme_versions : "tema sürümleri"
+  events ||--o{ form_versions : "form sürümleri"
+  events ||--o{ quotas : "kontenjan"
+  events ||--o{ applications : "alır"
+  users ||--o{ applications : "yapar"
+  form_versions ||--o{ applications : "şablon"
+  applications ||--o{ application_scores : "puanlanır"
+  applications ||--o| admissions : "sonuç"
+  admissions ||--o{ email_deliveries : "gönderim"
+  users {
+    uuid id PK
+    citext email UK
+    text student_no UK "nullable"
+    bool is_active
+  }
+  event_roles {
+    uuid user_id FK
+    uuid event_id FK
+    enum role "PK user+event+role"
+  }
+  events {
+    uuid id PK
+    text slug UK
+    int year
+    enum status "draft live done archived"
+    uuid active_theme_version_id FK
+  }
+  event_theme_versions {
+    uuid id PK
+    uuid event_id FK
+    int version "UK event+version"
+    jsonb tokens "Zod + kontrast denetimi"
+  }
+  quotas {
+    uuid event_id FK
+    enum category "programmer designer"
+    int capacity "CHECK >= 0"
+  }
+  applications {
+    uuid id PK
+    uuid event_id FK
+    uuid user_id FK
+    text student_no "UK event+student_no"
+    enum category
+    jsonb answers
+    enum status
+  }
+  application_scores {
+    uuid application_id FK
+    uuid organizer_id FK
+    jsonb criterion_scores "UK app+organizer"
+  }
+  admissions {
+    uuid application_id PK
+    enum list "primary reserve"
+    timestamptz confirm_deadline
+    enum state "invited confirmed declined expired"
+  }`,
+
+er2: `erDiagram
+  events ||--o{ trainings : "program"
+  trainings ||--o{ training_staff : "eğitmenler"
+  users ||--o{ training_staff : "atanır"
+  trainings ||--o{ materials : "materyal"
+  trainings ||--o{ attendance_sessions : "oturum"
+  attendance_sessions ||--o{ attendance_records : "yoklama"
+  rate_cards ||--o{ payroll_entries : "anlık kopya"
+  training_staff ||--o{ payroll_entries : "hakediş"
+  payroll_entries ||--o{ payroll_adjustments : "düzeltme"
+  trainings {
+    uuid id PK
+    uuid event_id FK
+    tstzrange planned_slot
+    text location
+  }
+  training_staff {
+    uuid training_id FK
+    uuid user_id FK
+    enum role "instructor assistant"
+    int actual_minutes "nullable"
+    uuid approved_by FK
+  }
+  rate_cards {
+    uuid id PK
+    uuid user_id FK "nullable kişiye özel"
+    enum role
+    numeric hourly_rate
+    daterange valid
+  }
+  payroll_entries {
+    uuid id PK
+    numeric rate_snapshot
+    int approved_minutes
+    numeric amount "hesaplanmış"
+    enum status "pending approved paid"
+  }
+  payroll_adjustments {
+    uuid id PK
+    uuid entry_id FK
+    numeric delta
+    text reason "zorunlu"
+  }
+  attendance_records {
+    uuid session_id FK
+    uuid user_id FK "UK session+user"
+    enum state "present late excused absent"
+    enum source "qr manual"
+  }`,
+
+er3: `erDiagram
+  events ||--o{ creative_inputs : "girdi"
+  events ||--o{ teams : "takımlar"
+  teams ||--o{ team_members : "üyeler"
+  teams ||--o{ team_build_runs : "oluşturma geçmişi"
+  teams ||--o| submissions : "teslim"
+  submissions ||--o{ submission_versions : "sürümler"
+  events ||--o{ jury_criteria : "kriterler"
+  submissions ||--o{ jury_scores : "puan"
+  submissions ||--o{ public_votes : "oy"
+  users ||--o{ certificates : "belge"
+  team_members {
+    uuid team_id FK
+    uuid user_id FK
+    enum role "programmer designer"
+    timestamptz left_at "nullable"
+  }
+  submission_versions {
+    uuid id PK
+    uuid submission_id FK
+    int version "UK sub+version"
+    text sha256
+    bool is_final "tek final: kısmi UNIQUE"
+  }
+  jury_criteria {
+    uuid id PK
+    uuid event_id FK
+    numeric weight "CHECK 0..1"
+    int min_score
+    int max_score
+  }
+  jury_scores {
+    uuid submission_id FK
+    uuid jury_id FK
+    uuid criterion_id FK "UK sub+jury+criterion"
+    int score
+    enum state "draft submitted"
+  }
+  public_votes {
+    uuid event_id FK
+    uuid voter_id FK "UK event+voter"
+    uuid submission_id FK
+  }
+  certificates {
+    uuid id PK
+    text code UK
+    enum kind
+    timestamptz revoked_at
+  }`
+};
+
+let i = 0;
+for (const el of document.querySelectorAll("[data-diagram]")) {
+  const key = el.dataset.diagram;
+  try {
+    const { svg } = await mermaid.render("m" + (i++), D[key]);
+    el.innerHTML = svg;
+  } catch (e) {
+    el.innerHTML = '<pre class="tree">Şema çizilemedi: ' + key + "\n" + String(e.message || e).replace(/</g,"&lt;") + "</pre>";
+  }
+}
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

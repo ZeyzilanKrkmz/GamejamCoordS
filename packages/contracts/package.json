@@ -1,0 +1,7 @@
+{
+  "name": "@baun/contracts", "version": "0.0.0", "private": true,
+  "main": "dist/index.js", "types": "dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc --noEmit -p tsconfig.json", "test": "node --import tsx --test src/*.test.ts" },
+  "dependencies": { "zod": "^4.6.7" },
+  "devDependencies": { "@baun/config": "workspace:*", "tsx": "^4.20.0", "typescript": "^5.9.3", "@types/node": "^24.19.4" }
+}

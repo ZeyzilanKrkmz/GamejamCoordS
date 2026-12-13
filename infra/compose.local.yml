@@ -1,0 +1,6 @@
+# Local override: loopback-only ports; Postgres on 5450 because 5432 is taken on this machine.
+services:
+  postgres: { ports: !override ["127.0.0.1:5450:5432"] }
+  mailpit: { ports: !override ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"] }
+  minio: { ports: !override ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"] }
+  clamav: { ports: !override ["127.0.0.1:3310:3310"] }

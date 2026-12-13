@@ -1,0 +1,24 @@
+.scroller { overflow-x: auto; padding-bottom: var(--space-2); background: var(--color-surface-inset); border: 1px solid var(--color-border-muted); border-radius: var(--radius-default); padding: var(--space-3); }
+.grid { display: flex; flex-direction: column; gap: 3px; width: max-content; }
+.row { display: flex; gap: 3px; align-items: center; }
+.wd { width: 28px; font: var(--font-mono-label); color: var(--color-text-muted); }
+.cellWrap, .blank { width: 12px; height: 12px; display: block; }
+.cell { width: 12px; height: 12px; padding: 0; border: 1px solid transparent; border-radius: 2px; cursor: pointer; background: var(--activity-0); }
+.cell[data-level="0"] { border-color: var(--color-border); }
+.cell[data-level="1"], .swatch[data-level="1"] { background: var(--activity-1); }
+.cell[data-level="2"], .swatch[data-level="2"] { background: var(--activity-2); }
+.cell[data-level="3"], .swatch[data-level="3"] { background: var(--activity-3); }
+.cell[data-level="4"], .swatch[data-level="4"] { background: var(--activity-4); }
+.swatch[data-level="0"] { background: var(--activity-0); border: 1px solid var(--color-border); }
+/* Gelecek: veri-yok ile karışmasın diye çapraz çizgi deseni */
+.future { background: repeating-linear-gradient(45deg, var(--color-border-muted) 0 2px, transparent 2px 4px) !important; border-color: var(--color-border-muted) !important; }
+.cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .cellWrap, .blank, .cell { width: 16px; height: 16px; } }
+.detail { min-height: 22px; margin: var(--space-2) 0 0; font: var(--font-body); color: var(--color-text-strong); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font: var(--font-mono-label); color: var(--color-text-muted); }
+.legendItem { display: inline-flex; align-items: center; gap: 4px; }
+.swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.totals { margin: var(--space-3) 0 0; color: var(--color-text); }
+.note { margin: 0; color: var(--color-text-muted); }
+.stale { margin: 0 0 var(--space-2); color: var(--color-warning); font: var(--font-small); }
+.retry { color: var(--color-focus); }

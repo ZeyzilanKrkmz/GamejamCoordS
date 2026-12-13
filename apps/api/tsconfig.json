@@ -1,0 +1,15 @@
+{
+  "extends": "@baun/config/tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false,
+    "module": "node20",
+    "moduleResolution": "nodenext"
+  },
+  "include": [
+    "src"
+  ]
+}

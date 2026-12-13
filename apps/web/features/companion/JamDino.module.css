@@ -1,0 +1,44 @@
+.dino {
+  --dino-body: #2f9e68;
+  --dino-edge: #b7f7cf;
+  --dino-shadow: #15573f;
+  --dino-plate: #ff9f43;
+  --dino-band: #48dbfb;
+  --dino-cheek: #ff6b9a;
+  --dino-eye: #07120d;
+  --dino-eye-shine: #f7fff9;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.28));
+  transform-origin: 50% 100%;
+}
+.legsB { visibility: hidden; }
+.lowered { transform: translateY(3px); }
+.lid { visibility: hidden; }
+
+/* Idle: seyrek göz kırpma */
+.dino[data-state="idle"] .lid, .dino[data-state="walk"] .lid { animation: blink 4.5s steps(1) infinite; }
+.dino[data-state="sleep"] .lid { visibility: visible; }
+@keyframes blink { 0%, 94% { visibility: hidden; } 95%, 100% { visibility: visible; } }
+
+/* Walk / run: bacak kareleri basamaklı değişir */
+.dino[data-state="walk"] .legsA, .dino[data-state="run"] .legsA { animation: legsA 0.5s steps(1) infinite; }
+.dino[data-state="walk"] .legsB, .dino[data-state="run"] .legsB { animation: legsB 0.5s steps(1) infinite; }
+.dino[data-state="walk"] { animation: walk-bob 0.5s steps(2) infinite; }
+.dino[data-state="run"] .legsA, .dino[data-state="run"] .legsB { animation-duration: 0.3s; }
+.dino[data-state="run"] { animation: walk-bob 0.3s steps(2) infinite; }
+@keyframes legsA { 0% { visibility: visible; } 50% { visibility: hidden; } }
+@keyframes legsB { 0% { visibility: hidden; } 50% { visibility: visible; } }
+@keyframes walk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+
+/* Jump: bir kez; Celebrate: iki kez, en fazla ~1.2 sn */
+.dino[data-state="jump"] { animation: jump 0.5s steps(6) 1; }
+.dino[data-state="celebrate"] { animation: jump 0.6s steps(6) 2; }
+@keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+/* Düşük hareket: her şey sabit idle karesi */
+@media (prefers-reduced-motion: reduce) {
+  .dino, .dino * { animation: none !important; }
+  .legsB, .lid { visibility: hidden !important; }
+  .legsA { visibility: visible !important; }
+}

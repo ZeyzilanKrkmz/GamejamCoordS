@@ -1,0 +1,149 @@
+import { Body, ConflictException, Controller, ForbiddenException, Get, Header, HttpCode, Inject, NotFoundException, Param, Post, Req, UseGuards, BadRequestException } from "@nestjs/common";
+import { z } from "zod";
+import { CheckinInput, CreateTrainingInput, ManualAttendanceInput, OpenAttendanceInput, type EventRole } from "@baun/contracts";
+import { EventAccessGuard, Roles } from "../../common/event-access.guard";
+import { RateLimiter } from "../../common/rate-limit";
+import type { AuthedRequest } from "../../common/session";
+import { parse } from "../../common/zod";
+import { CampRepository } from "./camp.repository";
+import { manualCode, parseQr, qrPayload, slotOf, verifyManual, verifyQr } from "./codes";
+
+const STAFF: EventRole[] = ["organizer", "trainer", "assistant_trainer"];
+const uuid = (v: string, what = "Kayıt") => { if (!z.uuid().safeParse(v).success) throw new NotFoundException(`${what} bulunamadı.`); return v; };
+
+@Controller("events/:slug")
+@UseGuards(EventAccessGuard)
+export class CampController {
+  constructor(@Inject(CampRepository) private readonly repo: CampRepository, @Inject(RateLimiter) private readonly limiter: RateLimiter) {}
+
+  // ---- Eğitim takvimi ----
+  @Get("trainings")
+  @Header("Cache-Control", "private, no-store")
+  @Roles("organizer", "trainer", "assistant_trainer", "participant")
+  async list(@Req() req: AuthedRequest) {
+    return { trainings: await this.repo.listTrainings(req.eventAccess!.eventId) };
+  }
+
+  @Post("trainings")
+  @HttpCode(201)
+  @Roles("organizer")
+  async create(@Req() req: AuthedRequest, @Body() body: unknown) {
+    if (req.eventAccess!.phase === "archive") throw new ConflictException("Arşivlenmiş etkinlik salt okunurdur.");
+    const input = parse(CreateTrainingInput, body);
+    if (!(await this.repo.staffRolesOk(req.eventAccess!.eventId, input.staffIds))) throw new BadRequestException({ code: "invalid_staff", message: "Atanan kişiler bu etkinlikte eğitmen veya yardımcı eğitmen olmalı." });
+    return { id: await this.repo.createTraining(req.eventAccess!.eventId, input, req.user!.id) };
+  }
+
+  // ---- Yoklama: eğitmen tarafı ----
+  /** Katman 2 (Policy): organizatör her eğitimi, eğitmen/yardımcı yalnız atandığı eğitimi yönetir. */
+  private async assertCanManage(req: AuthedRequest, trainingId: string) {
+    if (req.eventAccess!.roles.includes("organizer")) return;
+    if (!(await this.repo.isStaffOf(trainingId, req.user!.id))) throw new ForbiddenException("Bu eğitim için yetkiniz yok.");
+  }
+  private async managedSession(req: AuthedRequest, sid: string) {
+    const s = await this.repo.session(req.eventAccess!.eventId, uuid(sid, "Oturum"));
+    if (!s) throw new NotFoundException("Oturum bulunamadı.");
+    await this.assertCanManage(req, s.trainingId);
+    return s;
+  }
+
+  @Post("trainings/:id/attendance/open")
+  @HttpCode(201)
+  @Roles(...STAFF)
+  async open(@Req() req: AuthedRequest, @Param("id") id: string, @Body() body: unknown) {
+    const a = req.eventAccess!;
+    if (a.phase !== "camp") throw new ConflictException({ code: "wrong_phase", message: "Yoklama yalnızca kamp aşamasında alınır." });
+    const t = await this.repo.training(a.eventId, uuid(id, "Eğitim"));
+    if (!t) throw new NotFoundException("Eğitim bulunamadı.");
+    await this.assertCanManage(req, t.id);
+    const input = parse(OpenAttendanceInput, body ?? {});
+    try {
+      const s = await this.repo.openSession(a.eventId, t.id, req.user!.id, input.durationMinutes, input.codeTtlSeconds);
+      return { sessionId: s.id, closesAt: s.closesAt.toISOString() };
+    } catch (e) {
+      if ((e as { cause?: { code?: string } }).cause?.code === "23505") throw new ConflictException({ code: "already_open", message: "Bu eğitim için açık bir yoklama oturumu var." });
+      throw e;
+    }
+  }
+
+  @Post("attendance/:sid/close")
+  @HttpCode(200)
+  @Roles(...STAFF)
+  async close(@Req() req: AuthedRequest, @Param("sid") sid: string) {
+    const s = await this.managedSession(req, sid);
+    await this.repo.close(s.id, req.user!.id, req.eventAccess!.eventId);
+    return { ok: true };
+  }
+
+  /** Eğitmen ekranı bu ucu yoklar: dönen QR/kod her `codeTtlSeconds` değişir. */
+  @Get("attendance/:sid/code")
+  @Header("Cache-Control", "private, no-store")
+  @Roles(...STAFF)
+  async code(@Req() req: AuthedRequest, @Param("sid") sid: string) {
+    const s = await this.managedSession(req, sid);
+    const now = await this.repo.nowSeconds();
+    if (s.closedAt || s.closesAt.getTime() / 1000 <= now) throw new ConflictException({ code: "session_closed", message: "Yoklama oturumu kapandı." });
+    const slot = slotOf(now, s.codeTtlSeconds);
+    return { qr: qrPayload(s.id, s.secret, slot), code: manualCode(s.id, s.secret, slot), expiresInSeconds: Math.max(1, Math.ceil((slot + 1) * s.codeTtlSeconds - now)) };
+  }
+
+  @Post("attendance/:sid/manual")
+  @HttpCode(201)
+  @Roles(...STAFF)
+  async manual(@Req() req: AuthedRequest, @Param("sid") sid: string, @Body() body: unknown) {
+    const s = await this.managedSession(req, sid);
+    const { userId } = parse(ManualAttendanceInput, body);
+    if (!(await this.repo.isParticipant(req.eventAccess!.eventId, userId))) throw new BadRequestException({ code: "not_participant", message: "Kişi bu etkinliğin katılımcısı değil." });
+    if (!(await this.repo.record(s.id, userId, "manual", req.user!.id))) throw new ConflictException({ code: "already_checked_in", message: "Bu kişinin yoklaması zaten kayıtlı." });
+    return { ok: true };
+  }
+
+  @Get("attendance/:sid/records")
+  @Header("Cache-Control", "private, no-store")
+  @Roles(...STAFF)
+  async records(@Req() req: AuthedRequest, @Param("sid") sid: string) {
+    const s = await this.managedSession(req, sid);
+    return { records: (await this.repo.records(s.id)).map((r) => ({ ...r, at: r.at.toISOString() })) };
+  }
+
+  // ---- Yoklama: katılımcı tarafı ----
+  /** Karar tamamen sunucuda: istemci yalnız okuduğu QR yükünü / yazdığı kodu gönderir. */
+  @Post("attendance/checkin")
+  @HttpCode(201)
+  @Roles("participant")
+  async checkin(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const a = req.eventAccess!;
+    if (a.phase !== "camp") throw new ConflictException({ code: "wrong_phase", message: "Yoklama yalnızca kamp aşamasında alınır." });
+    await this.limiter.hit(`checkin:${req.user!.id}`, 60, Number(process.env.CHECKIN_RATE_MAX ?? 20)); // 6 haneli kodu kaba kuvvetle denemeyi yavaşlatır
+    const { code } = parse(CheckinInput, body);
+    const now = await this.repo.nowSeconds();
+    const invalid = () => new BadRequestException({ code: "invalid_code", message: "Kod geçersiz veya süresi dolmuş." });
+    let sessionId: string, method: "qr" | "code";
+    let session;
+    if (/^\d{6}$/.test(code)) {
+      method = "code";
+      session = (await this.repo.openSessions(a.eventId)).find((s) => verifyManual(code, s.id, s.secret, slotOf(now, s.codeTtlSeconds)));
+      if (!session) throw invalid();
+    } else {
+      method = "qr";
+      const p = parseQr(code);
+      if (!p) throw invalid();
+      session = await this.repo.session(a.eventId, p.sessionId); // başka etkinliğin oturumu da "geçersiz" görünür
+      if (!session) throw invalid();
+      const v = verifyQr(p, session.secret, slotOf(now, session.codeTtlSeconds));
+      if (v === "invalid") throw invalid();
+      if (v === "expired") throw new ConflictException({ code: "code_expired", message: "QR kodun süresi doldu; ekrandaki yeni kodu okutun." });
+    }
+    sessionId = session.id;
+    if (session.closedAt || session.closesAt.getTime() / 1000 <= now) throw new ConflictException({ code: "session_closed", message: "Yoklama oturumu kapandı." });
+    if (!(await this.repo.record(sessionId, req.user!.id, method, null))) throw new ConflictException({ code: "already_checked_in", message: "Yoklamanız zaten kayıtlı." });
+    return { ok: true };
+  }
+
+  @Get("attendance/me")
+  @Header("Cache-Control", "private, no-store")
+  @Roles("participant")
+  async mine(@Req() req: AuthedRequest) {
+    return this.repo.summary(req.eventAccess!.eventId, req.user!.id);
+  }
+}

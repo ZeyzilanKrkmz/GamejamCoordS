@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    environment: { POSTGRES_USER: baun, POSTGRES_PASSWORD: baun, POSTGRES_DB: baun }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U baun"], interval: 5s, retries: 10 }
+  mailpit:
+    image: axllent/mailpit
+    ports: ["1025:1025", "8025:8025"]
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: baun, MINIO_ROOT_PASSWORD: baun-dev-secret }
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+  clamav:
+    image: clamav/clamav:stable
+    ports: ["3310:3310"]
+    healthcheck: { test: ["CMD", "clamdcheck.sh"], interval: 30s, retries: 10, start_period: 120s }
+volumes: { pgdata: {}, miniodata: {} }

@@ -1,0 +1,12 @@
+export { WorkspaceShell } from "./WorkspaceShell";
+export { GlobalTopBar } from "./GlobalTopBar";
+export { EventIdentityRow } from "./EventIdentityRow";
+export { PageHeader } from "./PageHeader";
+export { STAGE_LABEL, ROLE_LABEL } from "./labels";
+export type * from "./types";
+export { WorkspaceFrame } from "./WorkspaceFrame";
+export { RepoTabNav } from "./RepoTabNav";
+export { EventContextSwitcher } from "./EventContextSwitcher";
+export { useRegisterUnsaved, useUnsavedGuard, UnsavedChangesProvider } from "./unsaved";
+export { AREA_CATALOG, buildTabs, targetAreaFor } from "./nav-catalog";
+export { RolePage } from "./RolePage";

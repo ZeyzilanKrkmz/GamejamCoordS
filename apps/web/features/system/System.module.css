@@ -1,0 +1,21 @@
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); align-items: end; }
+.filter { display: flex; flex-direction: column; gap: var(--space-1); color: var(--color-text-strong); font-weight: 600; font: var(--font-small); }
+.filter input { min-height: 36px; padding: var(--space-1) var(--space-3); font: var(--font-body); color: var(--color-text); background: var(--color-surface-inset); border: 1px solid var(--color-border); border-radius: var(--radius-default); min-width: 0; }
+.apply { min-height: var(--target-size); padding: 0 var(--space-4); font: var(--font-body); color: var(--color-text-strong); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-default); cursor: pointer; }
+.code { font-family: var(--font-family-mono); font-size: 12px; overflow-wrap: anywhere; }
+.wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.caption { text-align: left; padding: 0 0 var(--space-2); font: var(--font-small); color: var(--color-text-muted); }
+.table th, .table td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border-muted); vertical-align: middle; }
+.table thead th { font: var(--font-small); color: var(--color-text-muted); }
+.table tbody th { font-weight: 600; color: var(--color-text-strong); }
+.services { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.service { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding: var(--space-3) var(--space-4); background: var(--color-surface-1); border: 1px solid var(--color-border); border-radius: var(--radius-default); }
+.service p { margin: 0; }
+.name { font-weight: 600; color: var(--color-text-strong); }
+.muted { font: var(--font-small); color: var(--color-text-muted); }
+.row { display: flex; gap: var(--space-3); justify-content: flex-end; flex-wrap: wrap; }
+.err { margin: 0 0 var(--space-3); color: var(--color-danger); }
+.ok { margin: 0 0 var(--space-3); color: var(--color-green); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

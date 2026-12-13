@@ -1,0 +1,22 @@
+{
+  "name": "@baun/auth",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@baun/db": "workspace:*",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@baun/config": "workspace:*",
+    "@electric-sql/pglite": "^0.6.2",
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

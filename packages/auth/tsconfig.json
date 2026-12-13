@@ -1,0 +1,1 @@
+{ "extends": "@baun/config/tsconfig.base.json", "compilerOptions": { "module": "node20", "moduleResolution": "nodenext", "outDir": "dist", "rootDir": "src" }, "include": ["src"], "exclude": ["src/**/*.test.ts"] }

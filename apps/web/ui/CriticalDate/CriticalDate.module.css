@@ -1,0 +1,3 @@
+.date { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-1); align-items: center; width: fit-content; margin: 0; padding: var(--space-1) var(--space-2); font: var(--font-small); color: var(--color-text); background: rgb(210 153 34 / 0.06); border-left: 2px solid var(--color-warning); border-radius: var(--radius-pixel); }
+.label { color: var(--color-text-muted); }
+.tz { color: var(--color-text-muted); }

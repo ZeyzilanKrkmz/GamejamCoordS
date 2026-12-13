@@ -1,0 +1,81 @@
+.rails {
+  position: fixed;
+  inset: calc(var(--layout-topbar-h) + 4px) 0 calc(var(--companion-lane-h) + 6px);
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rail {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 9px);
+  grid-auto-rows: 9px;
+  align-content: start;
+  gap: 5px;
+  width: 65px;
+  opacity: 0.92;
+  contain: layout paint;
+  mask-image: linear-gradient(to bottom, transparent, #000 2%, #000 96%, transparent);
+  background: repeating-linear-gradient(90deg, transparent 0 8px, rgb(88 166 255 / 0.035) 8px 14px);
+}
+
+.rail::after {
+  content: "";
+  position: absolute;
+  inset: -28% -10px auto;
+  height: 28%;
+  background: linear-gradient(to bottom, transparent, rgb(88 166 255 / 0.12), rgb(188 140 255 / 0.18), rgb(57 211 83 / 0.16), transparent);
+  filter: blur(2px);
+  animation: scan 6.8s linear infinite;
+}
+
+.left { left: max(8px, calc((100vw - var(--layout-content-max)) / 2 - 76px)); }
+.right { right: max(8px, calc((100vw - var(--layout-content-max)) / 2 - 76px)); }
+
+.cell {
+  --rail-color: var(--activity-2);
+  --rail-glow: rgb(57 211 83 / 0.62);
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgb(48 54 61 / 0.82);
+  border-radius: 2px;
+  background: var(--rail-color);
+  opacity: 0.34;
+  animation: contribution-pulse var(--cell-duration) steps(1, end) var(--cell-delay) infinite;
+}
+
+.cell:nth-child(11n + 1), .cell:nth-child(11n + 7) { --rail-color: var(--activity-4); --rail-glow: rgb(57 211 83 / 0.7); }
+.cell:nth-child(11n + 2), .cell:nth-child(11n + 8) { --rail-color: #1f6feb; --rail-glow: rgb(88 166 255 / 0.72); }
+.cell:nth-child(11n + 3), .cell:nth-child(11n + 9) { --rail-color: var(--color-purple); --rail-glow: rgb(188 140 255 / 0.7); }
+.cell:nth-child(11n + 4), .cell:nth-child(11n + 10) { --rail-color: var(--color-cyan); --rail-glow: rgb(72 219 251 / 0.68); }
+.cell:nth-child(11n + 5) { --rail-color: var(--activity-2); --rail-glow: rgb(38 166 65 / 0.58); }
+.cell:nth-child(11n + 6), .cell:nth-child(11n) { --rail-color: #6e40c9; --rail-glow: rgb(110 64 201 / 0.62); }
+.empty { background: var(--color-surface-1); opacity: 0.2; animation: none; }
+
+@keyframes contribution-pulse {
+  0%, 58%, 100% { opacity: 0.22; filter: saturate(0.62); box-shadow: 0 0 0 transparent; transform: scale(0.92); }
+  62%, 70% { opacity: 1; filter: saturate(1.35) brightness(1.12); box-shadow: 0 0 11px var(--rail-glow); transform: scale(1.14); }
+  75%, 82% { opacity: 0.52; filter: saturate(0.92); box-shadow: 0 0 4px var(--rail-glow); transform: scale(1); }
+}
+
+@keyframes scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(455%); }
+}
+
+@media (max-width: 1023px) {
+  .rail { grid-template-columns: repeat(2, 8px); grid-auto-rows: 8px; gap: 5px; width: 21px; opacity: 0.64; }
+  .cell { width: 8px; height: 8px; }
+  .left { left: 5px; }
+  .right { right: 5px; }
+}
+
+@media (max-width: 767px) { .rails { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cell, .rail::after { animation: none; }
+  .cell { opacity: 0.45; }
+  .rail::after { display: none; }
+}

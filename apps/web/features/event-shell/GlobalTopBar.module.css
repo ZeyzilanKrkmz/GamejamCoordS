@@ -1,0 +1,16 @@
+.bar { position: relative; z-index: 3; background: linear-gradient(90deg, var(--color-surface-inset), var(--color-surface-1) 45%, var(--color-surface-inset)); border-bottom: 1px solid var(--color-border); box-shadow: 0 8px 28px rgb(1 4 9 / 0.2); }
+.inner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+  max-width: var(--layout-content-max); margin: 0 auto;
+  min-height: 56px; padding: var(--space-2) var(--space-4);
+}
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--font-h3); color: var(--color-text-strong); text-decoration: none; letter-spacing: -0.01em; transition: color var(--motion-hover) var(--ease-out), transform var(--motion-hover) var(--ease-out); }
+.brand::before { content: ""; width: 14px; height: 14px; flex: none; background: linear-gradient(135deg, var(--activity-4) 0 45%, var(--color-cyan) 45% 70%, var(--color-orange) 70%); border: 2px solid var(--color-text-strong); box-shadow: 4px 4px 0 var(--color-accent-soft); image-rendering: pixelated; }
+.brand:hover { color: var(--activity-4); transform: translateY(-1px); }
+.nav { display: flex; gap: var(--space-3); }
+.link { min-height: 36px; display: inline-flex; align-items: center; padding: 0 var(--space-2); color: var(--color-text-muted); text-decoration: none; font: var(--font-body); border-radius: var(--radius-default); transition: color var(--motion-hover) var(--ease-out), background-color var(--motion-hover) var(--ease-out), transform var(--motion-hover) var(--ease-out); }
+.link:hover { color: var(--color-text-strong); background: var(--color-surface-2); transform: translateY(-1px); }
+.context { min-width: 0; flex: 1 1 200px; overflow-wrap: anywhere; font: var(--font-body); color: var(--color-text-strong); }
+.end { margin-left: auto; display: flex; gap: var(--space-2); }
+@media (min-width: 1024px) { .inner { min-height: var(--layout-topbar-h); } .context { flex: 0 1 auto; } }
+@media (prefers-reduced-motion: reduce) { .brand:hover, .link:hover { transform: none; } }
