@@ -1,0 +1,7 @@
+.local-data
+.worklogs
+.env
+.env.*
+**/.env
+**/.env.*
+MDs

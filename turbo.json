@@ -2,7 +2,7 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "dev": { "cache": false, "persistent": true },
-    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**"] },
+    "build": { "dependsOn": ["^build"], "env": ["DEMO_MODE", "API_URL", "THEME_REVEAL_AT"], "outputs": [".next/**", "!.next/cache/**"] },
     "lint": {},
     "typecheck": { "dependsOn": ["^build"] },
     "test": {}
