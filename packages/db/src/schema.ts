@@ -282,12 +282,15 @@ export const attendanceRecords = pgTable("attendance_records", {
   sessionId: uuid("session_id").notNull().references(() => attendanceSessions.id),
   userId: uuid("user_id").notNull().references(() => users.id),
   method: text("method").notNull(),
+  /** Yalnız `present` devam sayılır. Elle değişikliğin gerekçesi ve önceki durumu `audit_log`'dadır. */
+  status: text("status").notNull().default("present"),
   recordedBy: uuid("recorded_by").references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [
   // Mükerrer yoklama veritabanı seviyesinde engellenir.
   uniqueIndex("attendance_records_uk").on(t.sessionId, t.userId),
   check("attendance_method_chk", sql`${t.method} in ('qr', 'code', 'manual')`),
+  check("attendance_status_chk", sql`${t.status} in ('present', 'absent', 'excused')`),
 ]);
 
 // ---- Hakediş (F3): tarife + değişmez defter ----

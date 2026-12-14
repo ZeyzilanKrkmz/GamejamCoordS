@@ -38,7 +38,7 @@ export async function WorkspaceFrame({ params, searchParams, area, children }: W
     const content = typeof children === "function" ? await children(result.context) : children;
     const ctx = result.context;
     const quick = ctx.attendance ? (
-      <AttendanceQuickAction role={ctx.activeRole} eventSlug={ctx.event.slug} state={ctx.attendance} onSubmit={joinAttendance} />
+      <AttendanceQuickAction role={ctx.activeRole} eventSlug={ctx.event.slug} state={ctx.attendance} onSubmit={joinAttendance.bind(null, ctx.event.slug)} />
     ) : undefined;
     return <WorkspaceShell context={ctx} quickActionSlot={quick}>{content}</WorkspaceShell>;
   }

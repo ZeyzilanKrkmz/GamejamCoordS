@@ -2,6 +2,7 @@ import type { ApplicantStatus, Candidate, Criterion, FormVersion } from "@/featu
 import type { InstructorSessionData } from "@/features/attendance/types";
 import type { Assignment, ScoreSheet } from "@/features/judging/types";
 import type { OpsOverview } from "@/features/operations/types";
+import type { PayrollResponse } from "@/features/payroll/mapping";
 
 /** YALNIZ demo modu: aday, eğitmen, jüri ve organizatör ekranlarının örnek verisi. */
 export const DEMO_FORM: FormVersion = {
@@ -59,6 +60,16 @@ export function demoOperations(slug: string): OpsOverview {
       { id: "p", title: "Bekleyen başvuru kararı", urgency: "now", state: { status: "ready", value: "3", severity: "warn" }, href: href("basvurular"), hrefLabel: "Başvurulara git" },
       { id: "y", title: "Yoklama durumu", urgency: "soon", state: { status: "ready", value: "%80 · 8/10 oturum", severity: "ok" } },
       { id: "j", title: "Jüri ilerlemesi", urgency: "watch", state: { status: "ready", value: "1/2 teslim" } },
+    ],
+  };
+}
+
+export function demoPayroll(): PayrollResponse {
+  return {
+    summary: { userId: "u1", name: "Demo Eğitmen", accruedMinor: 30000, paidMinor: 10000, balanceMinor: 20000 },
+    entries: [
+      { id: "h1", kind: "accrual", training: "Unity Temelleri", minutes: 120, rateMinor: 15000, amountMinor: 30000, reason: null, createdAt: "2026-12-10T12:00:00Z" },
+      { id: "h2", kind: "payment", training: null, minutes: 0, rateMinor: null, amountMinor: -10000, reason: "Havale", createdAt: "2026-12-12T12:00:00Z" },
     ],
   };
 }

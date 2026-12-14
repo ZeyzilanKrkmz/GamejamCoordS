@@ -97,11 +97,11 @@ test("geçersiz, sahte ve süresi dolmuş kodlar ayrışır", async () => {
   assert.deepEqual([exp.status, await code(exp)], [409, "code_expired"]);
 });
 
-test("elle yoklama: yalnız katılımcıya, mükerrer 409; kayıt listesi personele", async () => {
-  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.app1 }, "tr1")).status, 400);
-  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3 }, "p1")).status, 403);
-  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3 }, "tr1")).status, 201);
-  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3 }, "tr1")).status, 409);
+test("elle yoklama: yalnız katılımcıya, değişiklik yoksa 409; kayıt listesi personele", async () => {
+  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.app1, status: "present", reason: "QR okutamadı" }, "tr1")).status, 400);
+  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3, status: "present", reason: "QR okutamadı" }, "p1")).status, 403);
+  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3, status: "present", reason: "QR okutamadı" }, "tr1")).status, 201);
+  assert.equal((await send("POST", `/events/kamp/attendance/${sessionA}/manual`, { userId: U.p3, status: "present", reason: "QR okutamadı" }, "tr1")).status, 409);
   const r = await (await send("GET", `/events/kamp/attendance/${sessionA}/records`, undefined, "org")).json() as { records: { name: string; method: string }[] };
   assert.deepEqual(r.records.map((x) => [x.name, x.method]), [["p1", "qr"], ["p2", "code"], ["p3", "manual"]]);
 });

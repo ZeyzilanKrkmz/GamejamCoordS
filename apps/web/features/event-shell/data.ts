@@ -1,5 +1,6 @@
 import { EventContext } from "@baun/contracts";
 import { z } from "zod";
+import { loadQuickState } from "@/features/attendance/data";
 import { demoWorkspace } from "@/features/demo/workspace";
 import { loadLobby } from "@/features/lobby/data";
 import { apiGet } from "@/lib/api";
@@ -34,11 +35,14 @@ export async function loadWorkspace(eventSlug: string, roleHint: string | undefi
   const lobby = await loadLobby();
   const events = lobby.status === "ready" ? lobby.events : [];
   const year = events.find((e) => e.slug === data.event.slug)?.year ?? new Date().getFullYear();
+  const role = toRoleKey(data.role), stage = toStage(data.event.phase);
+  const attendance = await loadQuickState(data.event.slug, role, stage);
   return {
     status: "ok",
     context: {
-      event: { id: data.event.id, slug: data.event.slug, name: data.event.title, year, stage: toStage(data.event.phase) },
-      activeRole: toRoleKey(data.role),
+      event: { id: data.event.id, slug: data.event.slug, name: data.event.title, year, stage },
+      activeRole: role,
+      attendance,
       roles: data.roles.map(toRoleKey),
       allowedAreas: data.allowedNavigation,
       switcherEvents: events.map(({ slug, name, year: y, stage, roles }) => ({ slug, name, year: y, stage, roles })),

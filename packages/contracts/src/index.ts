@@ -234,7 +234,11 @@ export type OpenAttendanceInput = z.infer<typeof OpenAttendanceInput>;
 export const CheckinInput = z.object({ code: z.string().trim().min(6).max(200) });
 export type CheckinInput = z.infer<typeof CheckinInput>;
 
-export const ManualAttendanceInput = z.object({ userId: z.string().uuid() });
+export const ATTENDANCE_STATUSES = ["present", "absent", "excused"] as const;
+export const AttendanceStatus = z.enum(ATTENDANCE_STATUSES);
+export type AttendanceStatus = z.infer<typeof AttendanceStatus>;
+/** Elle değişiklik gerekçesiz yapılamaz (MD 02 §6); gerekçe denetim kaydına yazılır. */
+export const ManualAttendanceInput = z.object({ userId: z.string().uuid(), status: AttendanceStatus, reason: z.string().trim().min(5).max(500) });
 export type ManualAttendanceInput = z.infer<typeof ManualAttendanceInput>;
 
 // ---------------- Hakediş (F3) ----------------

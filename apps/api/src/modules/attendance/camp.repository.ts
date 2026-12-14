@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
-import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 import { attendanceRecords, attendanceSessions, auditLog, eventRoleAssignments, trainingStaff, trainings, users } from "@baun/db";
-import type { CreateTrainingInput } from "@baun/contracts";
+import type { AttendanceStatus, CreateTrainingInput } from "@baun/contracts";
 import { DB, type Db } from "../../common/db.module";
 
 @Injectable()
@@ -56,6 +56,9 @@ export class CampRepository {
 
   async openSession(eventId: string, trainingId: string, userId: string, durationMinutes: number, ttl: number) {
     return this.db.transaction(async (tx) => {
+      // Süresi dolup elle kapatılmamış oturum "tek açık oturum" kısıtını sonsuza dek tutmasın.
+      await tx.update(attendanceSessions).set({ closedAt: sql`closes_at` })
+        .where(and(eq(attendanceSessions.trainingId, trainingId), isNull(attendanceSessions.closedAt), lte(attendanceSessions.closesAt, sql`now()`)));
       const [s] = await tx.insert(attendanceSessions).values({ eventId, trainingId, openedBy: userId, secret: randomBytes(32).toString("hex"), codeTtlSeconds: ttl, closesAt: sql`now() + make_interval(mins => ${durationMinutes})` }).returning({ id: attendanceSessions.id, closesAt: attendanceSessions.closesAt });
       await tx.insert(auditLog).values({ actorId: userId, eventId, action: "attendance.open", targetType: "attendance_session", targetId: s!.id });
       return s!;
@@ -81,20 +84,90 @@ export class CampRepository {
     const r = await this.db.insert(attendanceRecords).values({ sessionId, userId, method, recordedBy }).onConflictDoNothing().returning({ id: attendanceRecords.id });
     return r.length > 0;
   }
+  /**
+   * Elle durum değişikliği; kayıt ve denetim satırı aynı işlemde yazılır. Kayıt yoksa önceki durum `absent`.
+   * Oturum satırı kilitlenir: eşzamanlı eğitmen değişikliği ve katılımcı check-in'i (FK kilidi) sıraya girer,
+   * böylece denetimdeki "önceki durum" doğrudur. Durum değişmiyorsa false.
+   */
+  async setStatus(eventId: string, sessionId: string, userId: string, to: AttendanceStatus, reason: string, actorId: string) {
+    return this.db.transaction(async (tx) => {
+      await tx.select({ id: attendanceSessions.id }).from(attendanceSessions).where(eq(attendanceSessions.id, sessionId)).for("update");
+      const [prev] = await tx.select().from(attendanceRecords).where(and(eq(attendanceRecords.sessionId, sessionId), eq(attendanceRecords.userId, userId)));
+      const from = prev?.status ?? "absent";
+      if (from === to) return false;
+      const change = { status: to, method: "manual", recordedBy: actorId };
+      await tx.insert(attendanceRecords).values({ sessionId, userId, ...change }).onConflictDoUpdate({ target: [attendanceRecords.sessionId, attendanceRecords.userId], set: change });
+      await tx.insert(auditLog).values({ actorId, eventId, action: "attendance.manual", targetType: "attendance_session", targetId: sessionId, meta: { userId, from, to, reason, previousMethod: prev?.method ?? null, previousAt: prev?.createdAt.toISOString() ?? null } });
+      return true;
+    });
+  }
   async isParticipant(eventId: string, userId: string) {
     const [r] = await this.db.select({ id: eventRoleAssignments.id }).from(eventRoleAssignments).where(and(eq(eventRoleAssignments.eventId, eventId), eq(eventRoleAssignments.userId, userId), eq(eventRoleAssignments.role, "participant"), isNull(eventRoleAssignments.revokedAt)));
     return !!r;
   }
 
   async records(sessionId: string) {
-    return this.db.select({ userId: users.id, name: users.name, method: attendanceRecords.method, at: attendanceRecords.createdAt }).from(attendanceRecords).innerJoin(users, eq(users.id, attendanceRecords.userId)).where(eq(attendanceRecords.sessionId, sessionId)).orderBy(asc(attendanceRecords.createdAt));
+    return this.db.select({ userId: users.id, name: users.name, method: attendanceRecords.method, status: attendanceRecords.status, at: attendanceRecords.createdAt }).from(attendanceRecords).innerJoin(users, eq(users.id, attendanceRecords.userId)).where(eq(attendanceRecords.sessionId, sessionId)).orderBy(asc(attendanceRecords.createdAt));
+  }
+
+  private isOpen(eventId: string) {
+    return and(eq(attendanceSessions.eventId, eventId), isNull(attendanceSessions.closedAt), gt(attendanceSessions.closesAt, sql`now()`));
+  }
+  /** `staffId` verilirse yalnız o kişinin atandığı eğitimler. */
+  private assignedTo(staffId: string | null) {
+    return staffId ? sql`exists (select 1 from training_staff ts where ts.training_id = ${trainings.id} and ts.user_id = ${staffId})` : undefined;
+  }
+
+  async openSessionsFor(eventId: string, staffId: string | null) {
+    const rows = await this.db.select({
+      sessionId: attendanceSessions.id, trainingId: trainings.id, title: trainings.title, closesAt: attendanceSessions.closesAt,
+      presentCount: sql<number>`(select count(*)::int from attendance_records r where r.session_id = "attendance_sessions"."id" and r.status = 'present')`,
+      expectedCount: sql<number>`(select count(*)::int from event_role_assignments a where a.event_id = ${eventId} and a.role = 'participant' and a.revoked_at is null)`,
+    }).from(attendanceSessions).innerJoin(trainings, eq(trainings.id, attendanceSessions.trainingId))
+      .where(and(this.isOpen(eventId), this.assignedTo(staffId))).orderBy(asc(attendanceSessions.openedAt));
+    return rows.map((r) => ({ ...r, closesAt: r.closesAt.toISOString() }));
+  }
+
+  async manageableTrainings(eventId: string, staffId: string | null) {
+    const rows = await this.db.select({ id: trainings.id, title: trainings.title, startsAt: trainings.startsAt }).from(trainings)
+      .where(and(eq(trainings.eventId, eventId), this.assignedTo(staffId))).orderBy(asc(trainings.startsAt), asc(trainings.id));
+    return rows.map((r) => ({ ...r, startsAt: r.startsAt.toISOString() }));
+  }
+
+  async activeSessions(eventId: string, userId: string) {
+    const rows = await this.db.select({ sessionId: attendanceSessions.id, title: trainings.title, joinedAt: attendanceRecords.createdAt })
+      .from(attendanceSessions).innerJoin(trainings, eq(trainings.id, attendanceSessions.trainingId))
+      .leftJoin(attendanceRecords, and(eq(attendanceRecords.sessionId, attendanceSessions.id), eq(attendanceRecords.userId, userId), eq(attendanceRecords.status, "present")))
+      .where(this.isOpen(eventId)).orderBy(asc(attendanceSessions.openedAt));
+    return rows.map((r) => ({ ...r, joinedAt: r.joinedAt?.toISOString() ?? null }));
+  }
+
+  async nextTraining(eventId: string) {
+    const [t] = await this.db.select({ title: trainings.title, startsAt: trainings.startsAt }).from(trainings)
+      .where(and(eq(trainings.eventId, eventId), gt(trainings.startsAt, sql`now()`))).orderBy(asc(trainings.startsAt)).limit(1);
+    return t ? { title: t.title, startsAt: t.startsAt.toISOString() } : null;
+  }
+
+  async absentParticipants(eventId: string, sessionId: string) {
+    return this.db.select({ userId: users.id, name: users.name }).from(eventRoleAssignments).innerJoin(users, eq(users.id, eventRoleAssignments.userId))
+      .where(and(eq(eventRoleAssignments.eventId, eventId), eq(eventRoleAssignments.role, "participant"), isNull(eventRoleAssignments.revokedAt),
+        sql`not exists (select 1 from attendance_records r where r.session_id = ${sessionId} and r.user_id = ${users.id})`))
+      .orderBy(asc(users.name), asc(users.id));
+  }
+
+  /** Katılımcıya gösterilecek makbuz: oturum adı ve ilk kayıt saati. */
+  async receipt(sessionId: string, userId: string) {
+    const [r] = await this.db.select({ sessionName: trainings.title, at: attendanceRecords.createdAt, status: attendanceRecords.status }).from(attendanceRecords)
+      .innerJoin(attendanceSessions, eq(attendanceSessions.id, attendanceRecords.sessionId)).innerJoin(trainings, eq(trainings.id, attendanceSessions.trainingId))
+      .where(and(eq(attendanceRecords.sessionId, sessionId), eq(attendanceRecords.userId, userId)));
+    return { sessionName: r!.sessionName, at: r!.at.toISOString(), status: r!.status };
   }
 
   /** Devam özeti: açılan oturum sayısı içinde kişinin katıldıkları (sayı + yüzde). */
   async summary(eventId: string, userId: string) {
-    const sessions = await this.db.select({ id: attendanceSessions.id, title: trainings.title, openedAt: attendanceSessions.openedAt, attended: sql<boolean>`exists (select 1 from attendance_records r where r.session_id = ${attendanceSessions.id} and r.user_id = ${userId})` })
+    const sessions = await this.db.select({ id: attendanceSessions.id, title: trainings.title, openedAt: attendanceSessions.openedAt, status: sql<AttendanceStatus | null>`(select r.status from attendance_records r where r.session_id = "attendance_sessions"."id" and r.user_id = ${userId})` })
       .from(attendanceSessions).innerJoin(trainings, eq(trainings.id, attendanceSessions.trainingId)).where(eq(attendanceSessions.eventId, eventId)).orderBy(asc(attendanceSessions.openedAt));
-    const attended = sessions.filter((s) => s.attended).length;
-    return { total: sessions.length, attended, percent: sessions.length ? Math.round((attended / sessions.length) * 100) : null, sessions: sessions.map((s) => ({ sessionId: s.id, training: s.title, openedAt: s.openedAt.toISOString(), attended: s.attended })) };
+    const attended = sessions.filter((s) => s.status === "present").length;
+    return { total: sessions.length, attended, percent: sessions.length ? Math.round((attended / sessions.length) * 100) : null, sessions: sessions.map((s) => ({ sessionId: s.id, training: s.title, openedAt: s.openedAt.toISOString(), attended: s.status === "present", status: s.status })) };
   }
 }

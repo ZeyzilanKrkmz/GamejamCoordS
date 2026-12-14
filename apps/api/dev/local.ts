@@ -17,6 +17,7 @@ import { applicationForms, applications, createDb, eventRoleAssignments, events,
 import type { EventPhase, EventRole } from "@baun/contracts";
 import { createApp } from "../src/app";
 import { authFromEnv } from "../src/common/auth.module";
+import { seedCamp } from "./seed-camp";
 
 const ROOT = join(__dirname, "../../..");
 const DATA = join(ROOT, ".local-data");
@@ -112,6 +113,8 @@ async function main() {
   });
   const { db, pool } = createDb(process.env.DATABASE_URL!, 1);
   await seed(db);
+  const [demo] = await db.select({ id: users.id }).from(users).where(eq(users.email, EMAIL));
+  await seedCamp(db, demo!.id);
   await seedSelection(db);
   await pool.end();
 

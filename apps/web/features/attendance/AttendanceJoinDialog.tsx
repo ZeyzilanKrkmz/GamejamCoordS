@@ -128,6 +128,12 @@ function Result({ outcome }: { outcome: Exclude<JoinOutcome, { kind: "unavailabl
       return <div className={styles.error} role="alert"><p><strong>Kodun süresi doldu</strong></p><p>Eğitmenin ekranındaki güncel kodu yeniden tara.</p></div>;
     case "wrong_session":
       return <div className={styles.error} role="alert"><p><strong>Bu kod başka bir oturuma ait</strong></p><p>Bulunduğun etkinliğin aktif yoklama kodunu kullan.</p></div>;
+    case "closed":
+      return <div className={styles.error} role="alert"><p><strong>Yoklama kapalı</strong></p><p>Bu oturum için artık katılım alınmıyor. Eğitmenine danış.</p></div>;
+    case "overridden":
+      return <div className={styles.error} role="alert"><p><strong>Durumunu eğitmen belirledi</strong></p><p>Bu oturum için kayıt eklenmedi. Hatalıysa eğitmenine başvur.</p></div>;
+    case "rate_limited":
+      return <div className={styles.error} role="alert"><p><strong>Çok fazla deneme</strong></p><p>Biraz bekleyip tekrar dene.</p></div>;
     case "invalid":
       return <div className={styles.error} role="alert"><p><strong>Kod tanınmadı</strong></p><p>Kodu kontrol edip tekrar dene.</p></div>;
   }

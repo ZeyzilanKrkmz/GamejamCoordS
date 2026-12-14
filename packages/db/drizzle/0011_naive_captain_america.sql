@@ -1,0 +1,2 @@
+ALTER TABLE "attendance_records" ADD COLUMN "status" text DEFAULT 'present' NOT NULL;--> statement-breakpoint
+ALTER TABLE "attendance_records" ADD CONSTRAINT "attendance_status_chk" CHECK ("attendance_records"."status" in ('present', 'absent', 'excused'));

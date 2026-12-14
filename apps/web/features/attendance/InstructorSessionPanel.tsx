@@ -45,6 +45,7 @@ function useCountdown(expiresAt: string | undefined) {
 }
 
 export function InstructorSessionPanel({ data, readOnly = false, onManualChange, onCloseSession }: Props) {
+  const actions = !readOnly && Boolean(onManualChange);
   const left = useCountdown(data.qr?.expiresAt);
   const [fullscreen, setFullscreen] = useState(false);
   const [editing, setEditing] = useState<Attendee | null>(null);
@@ -78,6 +79,7 @@ export function InstructorSessionPanel({ data, readOnly = false, onManualChange,
         <section className={styles.card} aria-labelledby="ins-qr">
           <h2 id="ins-qr" className={styles.h2}>Yoklama kodu</h2>
           <QrImage value={data.qr.value} size={280} />
+          {data.qr.code && <p className={styles.count}>Elle giriş kodu: {data.qr.code}</p>}
           <p className={styles.muted}>
             Kod geçicidir. {left === null ? "" : left > 0 ? `${left} sn içinde yenilenir.` : "Yenileniyor…"}
           </p>
@@ -91,14 +93,14 @@ export function InstructorSessionPanel({ data, readOnly = false, onManualChange,
           <p className={styles.muted}>Henüz katılımcı yok.</p>
         ) : (
           <table className={styles.table}>
-            <thead><tr><th scope="col">Ad</th><th scope="col">Durum</th><th scope="col">Saat</th>{!readOnly && <th scope="col"><span className={styles.sr}>İşlem</span></th>}</tr></thead>
+            <thead><tr><th scope="col">Ad</th><th scope="col">Durum</th><th scope="col">Saat</th>{actions && <th scope="col"><span className={styles.sr}>İşlem</span></th>}</tr></thead>
             <tbody>
               {data.attendees.map((a) => (
                 <tr key={a.userId}>
                   <th scope="row">{a.name}</th>
                   <td><StatusBadge tone={TONE[a.status]}>{STATUS_TEXT[a.status]}</StatusBadge></td>
                   <td>{a.at ? formatTrTime(a.at) : "—"}</td>
-                  {!readOnly && (
+                  {actions && (
                     <td>
                       {a.locked
                         ? <Button variant="tertiary" onClick={() => setEditing(a)} aria-label={`${a.name}: düzeltme ekle`}>Düzeltme ekle</Button>
@@ -115,6 +117,7 @@ export function InstructorSessionPanel({ data, readOnly = false, onManualChange,
       {data.qr && (
         <Dialog open={fullscreen} onOpenChange={setFullscreen} title="Yoklama kodu" description="Kapatmak için Escape tuşuna bas. Kod geçicidir.">
           <div className={styles.fullQr}><QrImage value={data.qr.value} size={Math.min(480, typeof window === "undefined" ? 360 : window.innerWidth - 96)} /></div>
+          {data.qr.code && <p className={styles.count}>Elle giriş kodu: {data.qr.code}</p>}
           <p className={styles.muted}>{left === null ? "" : left > 0 ? `${left} sn içinde yenilenir.` : "Yenileniyor…"}</p>
         </Dialog>
       )}
@@ -145,7 +148,7 @@ function ManualChangeDialog({ attendee, onClose, onSubmit }: { attendee: Attende
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    if (!reason.trim()) { setFieldErr("Gerekçe zorunludur. Değişikliğin nedenini yaz."); return; }
+    if (reason.trim().length < 5) { setFieldErr("Gerekçe zorunludur. Değişikliğin nedenini en az 5 karakterle yaz."); return; }
     setFieldErr(null); setErr(null); setPending(true);
     let res: MutationResult;
     try { res = await onSubmit({ userId: attendee.userId, to, reason: reason.trim() }); } catch { res = { ok: false }; }
@@ -165,7 +168,7 @@ function ManualChangeDialog({ attendee, onClose, onSubmit }: { attendee: Attende
             <label key={s}><input type="radio" name="to" checked={to === s} onChange={() => setTo(s)} /> {STATUS_TEXT[s]}</label>
           ))}
         </fieldset>
-        <Field label="Gerekçe" required multiline rows={3} value={reason} onChange={(e) => setReason(e.target.value)} error={fieldErr ?? undefined} />
+        <Field label="Gerekçe" required multiline rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} error={fieldErr ?? undefined} />
         {err && <p className={styles.err} role="alert">{err}</p>}
         <div className={styles.row}>
           <Button onClick={onClose}>Vazgeç</Button>

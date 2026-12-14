@@ -47,6 +47,18 @@ export class CampController {
     return s;
   }
 
+  /** Açık oturumlar ve oturum açılabilecek eğitimler; eğitmen/yardımcı yalnız atandıklarını görür. */
+  @Get("attendance/open-sessions")
+  @Header("Cache-Control", "private, no-store")
+  @Roles(...STAFF)
+  async openSessions(@Req() req: AuthedRequest) {
+    const a = req.eventAccess!;
+    if (a.phase !== "camp") return { sessions: [], trainings: [] };
+    const staffId = a.roles.includes("organizer") ? null : req.user!.id;
+    const [sessions, trainings] = await Promise.all([this.repo.openSessionsFor(a.eventId, staffId), this.repo.manageableTrainings(a.eventId, staffId)]);
+    return { sessions, trainings };
+  }
+
   @Post("trainings/:id/attendance/open")
   @HttpCode(201)
   @Roles(...STAFF)
@@ -87,14 +99,16 @@ export class CampController {
     return { qr: qrPayload(s.id, s.secret, slot), code: manualCode(s.id, s.secret, slot), expiresInSeconds: Math.max(1, Math.ceil((slot + 1) * s.codeTtlSeconds - now)) };
   }
 
+  /** Elle değişiklik oturum kapandıktan sonra da yapılır (eksik/mazeretli incelemesi); gerekçe zorunludur. */
   @Post("attendance/:sid/manual")
   @HttpCode(201)
   @Roles(...STAFF)
   async manual(@Req() req: AuthedRequest, @Param("sid") sid: string, @Body() body: unknown) {
     const s = await this.managedSession(req, sid);
-    const { userId } = parse(ManualAttendanceInput, body);
+    if (req.eventAccess!.phase === "archive") throw new ConflictException("Arşivlenmiş etkinlik salt okunurdur.");
+    const { userId, status, reason } = parse(ManualAttendanceInput, body);
     if (!(await this.repo.isParticipant(req.eventAccess!.eventId, userId))) throw new BadRequestException({ code: "not_participant", message: "Kişi bu etkinliğin katılımcısı değil." });
-    if (!(await this.repo.record(s.id, userId, "manual", req.user!.id))) throw new ConflictException({ code: "already_checked_in", message: "Bu kişinin yoklaması zaten kayıtlı." });
+    if (!(await this.repo.setStatus(req.eventAccess!.eventId, s.id, userId, status, reason, req.user!.id))) throw new ConflictException({ code: "no_change", message: "Kişinin durumu zaten bu; değişiklik yapılmadı." });
     return { ok: true };
   }
 
@@ -103,7 +117,8 @@ export class CampController {
   @Roles(...STAFF)
   async records(@Req() req: AuthedRequest, @Param("sid") sid: string) {
     const s = await this.managedSession(req, sid);
-    return { records: (await this.repo.records(s.id)).map((r) => ({ ...r, at: r.at.toISOString() })) };
+    const [records, absent] = await Promise.all([this.repo.records(s.id), this.repo.absentParticipants(req.eventAccess!.eventId, s.id)]);
+    return { records: records.map((r) => ({ ...r, at: r.at.toISOString() })), absent };
   }
 
   // ---- Yoklama: katılımcı tarafı ----
@@ -136,8 +151,23 @@ export class CampController {
     }
     sessionId = session.id;
     if (session.closedAt || session.closesAt.getTime() / 1000 <= now) throw new ConflictException({ code: "session_closed", message: "Yoklama oturumu kapandı." });
-    if (!(await this.repo.record(sessionId, req.user!.id, method, null))) throw new ConflictException({ code: "already_checked_in", message: "Yoklamanız zaten kayıtlı." });
-    return { ok: true };
+    const added = await this.repo.record(sessionId, req.user!.id, method, null);
+    const { sessionName, at, status } = await this.repo.receipt(sessionId, req.user!.id);
+    // Eğitmenin "katılmadı/mazeretli" kararı kodu yeniden okutarak ezilemez.
+    if (!added && status !== "present") throw new ConflictException({ code: "status_overridden", message: "Bu oturumdaki durumunu eğitmen belirledi. Hatalıysa eğitmenine başvur." });
+    if (!added) throw new ConflictException({ code: "already_checked_in", message: "Yoklamanız zaten kayıtlı.", sessionName, firstAt: at });
+    return { ok: true, sessionName, at };
+  }
+
+  /** Hızlı eylem için: şu an açık oturumlar ve kendi katılım saatim. Sır ve başkasının kaydı dönmez. */
+  @Get("attendance/active")
+  @Header("Cache-Control", "private, no-store")
+  @Roles("participant")
+  async active(@Req() req: AuthedRequest) {
+    const a = req.eventAccess!;
+    if (a.phase !== "camp") return { sessions: [], next: null };
+    const [sessions, next] = await Promise.all([this.repo.activeSessions(a.eventId, req.user!.id), this.repo.nextTraining(a.eventId)]);
+    return { sessions, next };
   }
 
   @Get("attendance/me")

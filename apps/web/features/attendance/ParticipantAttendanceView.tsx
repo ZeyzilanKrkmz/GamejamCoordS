@@ -10,6 +10,7 @@ const STATUS: Record<SessionStatus, { text: string; tone: BadgeTone }> = {
   absent: { text: "Katılmadı", tone: "danger" },
   excused: { text: "Mazeretli", tone: "info" },
   upcoming: { text: "Yaklaşan", tone: "neutral" },
+  open: { text: "Oturum açık", tone: "info" },
 };
 
 /** Devam yüzdesi tek başına renkle verilmez: "%80 · 8/10 oturum". Yüzde sunucudandır. */
@@ -18,7 +19,7 @@ export function ParticipantAttendanceView({ data, joinSlot }: { data: Participan
     <div className={styles.page}>
       <section className={styles.card} aria-labelledby="att-sum">
         <h2 id="att-sum" className={styles.h2}>Devam durumun</h2>
-        <p className={styles.big}>%{data.ratePercent} · {data.attended}/{data.total} oturum</p>
+        <p className={styles.big}>{data.ratePercent === null ? "Henüz oturum yok" : `%${data.ratePercent} · ${data.attended}/${data.total} oturum`}</p>
         {joinSlot}
       </section>
       <section aria-labelledby="att-list">
