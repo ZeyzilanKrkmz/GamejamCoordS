@@ -1,3 +1,4 @@
+import { Doto } from "next/font/google";
 import { GlobalTopBar, type TopBarLink } from "@/features/event-shell/GlobalTopBar";
 import { HudFrame, IndexCard, IndexCardGrid, SectionBlock, TerminalLink, TerminalList, ThemeVault } from "@/ui";
 import { DemoTabs } from "./demo/DemoTabs";
@@ -36,6 +37,9 @@ function PanelCta() {
   );
 }
 
+/** Başlık için noktalı (dot-matrix) font; OFL lisanslı, derlemede kendi sunucumuza alınır. */
+const doto = Doto({ subsets: ["latin", "latin-ext"], variable: "--font-doto" });
+
 export function LandingPage({ themeRevealAt }: { themeRevealAt?: string }) {
   return (
     <IntroStage>
@@ -43,7 +47,7 @@ export function LandingPage({ themeRevealAt }: { themeRevealAt?: string }) {
       <main id="icerik" tabIndex={-1} className={styles.main}>
         <header className={styles.hero}>
           <p className={styles.kicker}>SYS.ONLINE // GAME_JAM</p>
-          <h1 className={styles.h1}>BAÜN Game Jam Platformu</h1>
+          <h1 className={`${styles.h1} ${doto.variable}`}>BAÜN Game Jam Platformu</h1>
           <p className={styles.lead}>Takımını kur, temayı bekle, oyununu teslim et.</p>
           <PanelCta />
         </header>

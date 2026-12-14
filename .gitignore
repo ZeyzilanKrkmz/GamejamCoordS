@@ -8,3 +8,7 @@ dist
 .worklogs/
 .local-data/
 *.tsbuildinfo
+
+.vercel
+.env*
+!.env.example

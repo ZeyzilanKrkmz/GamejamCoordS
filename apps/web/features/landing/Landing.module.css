@@ -14,7 +14,7 @@
 .hero { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-4); min-height: 46dvh; }
 .hero p { margin: 0; }
 .kicker { font: var(--font-mono-label); color: var(--color-cyber-accent); letter-spacing: 0.1em; }
-.h1 { margin: 0; font-family: var(--font-family-mono); font-size: clamp(28px, 7vw, 56px); line-height: 1.1; color: var(--color-text-strong); text-shadow: 0 0 18px color-mix(in srgb, var(--color-cyber-accent) 35%, transparent); }
+.h1 { margin: 0; font-family: var(--font-doto), var(--font-family-mono); font-weight: 900; font-size: clamp(28px, 7vw, 56px); line-height: 1.1; color: var(--color-text-strong); text-shadow: 0 0 18px color-mix(in srgb, var(--color-cyber-accent) 35%, transparent); }
 .lead { color: var(--color-text-muted); font-size: 16px; }
 .ctaGroup { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .ctaNote { font: var(--font-small); color: var(--color-text-muted); }
