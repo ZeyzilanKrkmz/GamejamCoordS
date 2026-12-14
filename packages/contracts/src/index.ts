@@ -172,10 +172,42 @@ export const EventSettingsInput = z.object({
 });
 export type EventSettingsInput = z.infer<typeof EventSettingsInput>;
 
-export const ScoreInput = z.object({ score: z.number().int().min(0).max(100), note: z.string().max(2000).optional() });
+/** Aday değerlendirme kriteri. Ağırlık yüzdedir; bir etkinliğin kriterlerinin toplamı 100'dür. */
+export const ScoringCriterion = z.object({
+  key: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/),
+  label: z.string().trim().min(2).max(120),
+  weight: z.number().int().min(1).max(100),
+  min: z.number().int().min(0).max(100),
+  max: z.number().int().min(0).max(100),
+}).refine((c) => c.max > c.min, { message: "En yüksek puan, en düşükten büyük olmalı", path: ["max"] });
+export type ScoringCriterion = z.infer<typeof ScoringCriterion>;
+
+export const ScoringCriteriaInput = z.object({
+  criteria: z.array(ScoringCriterion).min(1).max(10)
+    .refine((cs) => new Set(cs.map((c) => c.key)).size === cs.length, { message: "kriter anahtarları benzersiz olmalı" })
+    .refine((cs) => cs.reduce((sum, c) => sum + c.weight, 0) === 100, { message: "Ağırlıkların toplamı 100 olmalı" }),
+});
+export type ScoringCriteriaInput = z.infer<typeof ScoringCriteriaInput>;
+
+export const ScoreInput = z.object({ scores: z.record(z.string(), z.number().int().min(0).max(100)), note: z.string().max(2000).optional() });
 export type ScoreInput = z.infer<typeof ScoreInput>;
 
-export const DecisionInput = z.object({ decision: z.enum(["accept", "waitlist", "reject"]) });
+/**
+ * 0-100 ağırlıklı puan (tam sayıya yuvarlanır). Her kriter kendi min-max aralığında ölçeklenir.
+ * Eksik, fazla ya da aralık dışı puan varsa null. Sunucu ve arayüz aynı hesabı kullanır.
+ */
+export function weightedScore(criteria: readonly ScoringCriterion[], scores: Record<string, number>): number | null {
+  if (criteria.length === 0 || Object.keys(scores).length !== criteria.length) return null;
+  let total = 0;
+  for (const c of criteria) {
+    const v = scores[c.key];
+    if (v === undefined || v < c.min || v > c.max) return null;
+    total += (c.weight * (v - c.min)) / (c.max - c.min);
+  }
+  return Math.round(total);
+}
+
+export const DecisionInput = z.object({ decision: z.enum(["accept", "waitlist", "reject"]), reason: z.string().trim().max(1000).optional() });
 export type DecisionInput = z.infer<typeof DecisionInput>;
 
 export const InvitationResponseInput = z.object({ response: z.enum(["confirm", "decline"]) });

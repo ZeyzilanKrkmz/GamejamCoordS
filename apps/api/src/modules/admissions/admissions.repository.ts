@@ -1,8 +1,8 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { admissionInvitations, applicationScores, applications, auditLog, emailDeliveries, eventRoleAssignments, events, users } from "@baun/db";
-import type { DecisionInput, EventSettingsInput, ScoreInput } from "@baun/contracts";
+import { weightedScore, type DecisionInput, type EventSettingsInput, type ScoreInput, type ScoringCriterion } from "@baun/contracts";
 import { DB, type Db } from "../../common/db.module";
 
 const TEMPLATE = { accept: "admission-accepted", waitlist: "admission-waitlisted", reject: "admission-rejected" } as const;
@@ -20,11 +20,53 @@ export class AdmissionsRepository {
   }
 
   async score(eventId: string, applicationId: string, scorerId: string, input: ScoreInput) {
-    const [a] = await this.db.select({ status: applications.status }).from(applications).where(and(eq(applications.id, applicationId), eq(applications.eventId, eventId)));
-    if (!a) throw new NotFoundException("Başvuru bulunamadı.");
-    if (a.status === "draft" || a.status === "withdrawn") throw new ConflictException("Taslak başvuru puanlanamaz.");
-    const values = { score: input.score, note: input.note ?? null };
-    await this.db.insert(applicationScores).values({ applicationId, scorerId, ...values }).onConflictDoUpdate({ target: [applicationScores.applicationId, applicationScores.scorerId], set: values });
+    await this.db.transaction(async (tx) => {
+      const [ev] = await tx.select({ criteria: events.selectionCriteria }).from(events).where(eq(events.id, eventId)).for("update");
+      const [a] = await tx.select({ status: applications.status }).from(applications).where(and(eq(applications.id, applicationId), eq(applications.eventId, eventId)));
+      if (!a) throw new NotFoundException("Başvuru bulunamadı.");
+      if (a.status === "draft" || a.status === "withdrawn") throw new ConflictException("Taslak başvuru puanlanamaz.");
+      const criteria = (ev?.criteria as ScoringCriterion[] | null) ?? [];
+      if (criteria.length === 0) throw new ConflictException({ code: "criteria_not_set", message: "Önce değerlendirme kriterleri tanımlanmalı." });
+      const score = weightedScore(criteria, input.scores);
+      if (score === null) throw new BadRequestException({ code: "invalid_scores", message: "Her kriter için aralık içinde bir puan verilmeli." });
+      const values = { score, criteriaScores: input.scores, note: input.note ?? null };
+      await tx.insert(applicationScores).values({ applicationId, scorerId, ...values }).onConflictDoUpdate({ target: [applicationScores.applicationId, applicationScores.scorerId], set: values });
+    });
+  }
+
+  /** Kriterler, ilk kriterli puandan sonra değiştirilemez: farklı ölçekler aynı ortalamaya karışmasın. */
+  async setCriteria(eventId: string, criteria: ScoringCriterion[], actorId: string) {
+    await this.db.transaction(async (tx) => {
+      // score() ile aynı satır kilidi: puan yazılırken kriter değişemez.
+      await tx.select({ id: events.id }).from(events).where(eq(events.id, eventId)).for("update");
+      if (await this.hasCriteriaScores(tx, eventId)) throw new ConflictException({ code: "criteria_locked", message: "Puanlama başladı; kriterler değiştirilemez." });
+      await tx.update(events).set({ selectionCriteria: criteria }).where(eq(events.id, eventId));
+      await tx.insert(auditLog).values({ actorId, eventId, action: "selection.criteria.update", targetType: "event", targetId: eventId, meta: { criteria } });
+    });
+  }
+
+  private async hasCriteriaScores(db: Pick<Db, "select">, eventId: string) {
+    const rows = await db.select({ id: applicationScores.id }).from(applicationScores)
+      .innerJoin(applications, eq(applications.id, applicationScores.applicationId))
+      .where(and(eq(applications.eventId, eventId), isNotNull(applicationScores.criteriaScores))).limit(1);
+    return rows.length > 0;
+  }
+
+  /** Değerlendirme ekranı: ayarlar, kriterler, sıralı adaylar. Özel not ve kriter puanları yalnız çağıranındır. */
+  async selection(eventId: string, scorerId: string) {
+    const [ev] = await this.db.select({ capacity: events.capacity, priorRejectionBonus: events.priorRejectionBonus, criteria: events.selectionCriteria }).from(events).where(eq(events.id, eventId));
+    const ranked = await this.ranking(eventId);
+    const mine = await this.db.select({ applicationId: applicationScores.applicationId, scores: applicationScores.criteriaScores, note: applicationScores.note })
+      .from(applicationScores).innerJoin(applications, eq(applications.id, applicationScores.applicationId))
+      .where(and(eq(applications.eventId, eventId), eq(applicationScores.scorerId, scorerId)));
+    const own = new Map(mine.map((m) => [m.applicationId, m]));
+    return {
+      capacity: ev!.capacity,
+      priorRejectionBonus: ev!.priorRejectionBonus,
+      criteria: (ev!.criteria as ScoringCriterion[] | null) ?? [],
+      criteriaLocked: await this.hasCriteriaScores(this.db, eventId),
+      candidates: ranked.map((c) => ({ ...c, myScores: own.get(c.id)?.scores ?? null, myNote: own.get(c.id)?.note ?? null })),
+    };
   }
 
   /**
@@ -32,8 +74,8 @@ export class AdmissionsRepository {
    * Önceki ret: aynı kullanıcı VEYA aynı öğrenci numarası, başka etkinlikte `rejected`.
    */
   async ranking(eventId: string) {
-    const r = await this.db.execute<{ id: string; name: string; email: string; student_no: string; status: string; avg_score: number | null; scores: number; prior_rejected: boolean; total: number | null; inv_expires_at: Date | null; inv_response: string | null }>(sql`
-      select a.id, u.name, u.email, a.student_no, a.status,
+    const r = await this.db.execute<{ id: string; name: string; email: string; student_no: string; status: string; faculty: string; submitted_at: Date | null; avg_score: number | null; scores: number; prior_rejected: boolean; total: number | null; inv_expires_at: Date | null; inv_response: string | null }>(sql`
+      select a.id, u.name, u.email, a.student_no, a.status, a.faculty, a.submitted_at,
         (select avg(s.score)::float from application_scores s where s.application_id = a.id) as avg_score,
         (select count(*)::int from application_scores s where s.application_id = a.id) as scores,
         pr.prior as prior_rejected, inv.expires_at as inv_expires_at, inv.response as inv_response,
@@ -49,7 +91,7 @@ export class AdmissionsRepository {
       ) as prior) pr
       where a.event_id = ${eventId} and a.status in ('submitted', 'waitlisted', 'accepted', 'confirmed', 'declined', 'rejected')
       order by total desc nulls last, a.submitted_at asc, a.id asc`);
-    return r.rows.map((x) => ({ id: x.id, name: x.name, email: x.email, studentNo: x.student_no, status: x.status, averageScore: x.avg_score, scoreCount: x.scores, priorRejected: x.prior_rejected, total: x.total, invitationExpiresAt: x.inv_expires_at ? new Date(x.inv_expires_at).toISOString() : null, invitationResponse: x.inv_response }));
+    return r.rows.map((x) => ({ id: x.id, name: x.name, email: x.email, studentNo: x.student_no, status: x.status, faculty: x.faculty, submittedAt: x.submitted_at ? new Date(x.submitted_at).toISOString() : null, averageScore: x.avg_score, scoreCount: x.scores, priorRejected: x.prior_rejected, total: x.total, invitationExpiresAt: x.inv_expires_at ? new Date(x.inv_expires_at).toISOString() : null, invitationResponse: x.inv_response }));
   }
 
   /**
@@ -59,7 +101,7 @@ export class AdmissionsRepository {
    * Kabul, adayı doğrudan katılımcı yapmaz: katılım, davet bağlantısıyla onaylanınca başlar.
    * E-posta gönderimi hata verse bile kabul korunur: gönderim worker'da, burada yalnız outbox satırı yazılır.
    */
-  async decide(eventId: string, applicationId: string, decision: DecisionInput["decision"], actorId: string) {
+  async decide(eventId: string, applicationId: string, decision: DecisionInput["decision"], actorId: string, reason?: string) {
     return this.db.transaction(async (tx) => {
       const [ev] = await tx.select({ title: events.title, phase: events.phase, capacity: events.capacity }).from(events).where(eq(events.id, eventId)).for("update");
       if (!ev) throw new NotFoundException();
@@ -84,7 +126,7 @@ export class AdmissionsRepository {
       }
       await tx.update(applications).set({ status: next }).where(eq(applications.id, applicationId));
       await tx.insert(emailDeliveries).values({ to: a.email, template: TEMPLATE[decision], payload });
-      await tx.insert(auditLog).values({ actorId, eventId, action: `admission.${decision}`, targetType: "application", targetId: applicationId, meta: { from: a.status } });
+      await tx.insert(auditLog).values({ actorId, eventId, action: `admission.${decision}`, targetType: "application", targetId: applicationId, meta: { from: a.status, reason: reason || undefined } });
       return { status: next, changed: true };
     });
   }

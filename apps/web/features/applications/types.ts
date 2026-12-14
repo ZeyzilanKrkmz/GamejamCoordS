@@ -7,6 +7,8 @@ export type FieldType = "text" | "textarea" | "select" | "number" | "checkbox";
 export interface FormField {
   id: string; label: string; type: FieldType; required: boolean;
   help?: string; maxLength?: number; options?: Array<{ value: string; label: string }>;
+  /** Seçenekler başka bir alanın değerine bağlıysa (ör. bölüm fakülteye). */
+  dependsOn?: { field: string; options: Record<string, Array<{ value: string; label: string }>> };
 }
 export interface FormStep { id: string; title: string; fields: FormField[] }
 
@@ -18,18 +20,18 @@ export interface FormVersion {
 
 export type FormValues = Record<string, string | boolean>;
 
-export type SaveResult = { ok: true; savedAt: string } | { ok: false; correlationId?: string };
+export type SaveResult = { ok: true; savedAt: string } | { ok: false; message?: string; correlationId?: string };
 export type SubmitResult =
   | { ok: true }
   | { ok: false; kind: "validation"; fieldErrors: Record<string, string> }
   /** Son tarih geçti (423). */
   | { ok: false; kind: "locked" }
-  | { ok: false; kind: "error"; correlationId?: string };
+  | { ok: false; kind: "error"; message?: string; correlationId?: string };
 
 export type ApplicationStage = "draft" | "submitted" | "scanning" | "in_review" | "decided";
 
 export interface Decision {
-  kind: "primary" | "waitlist" | "rejected";
+  kind: "primary" | "waitlist" | "rejected" | "declined";
   /** Onay son tarihi (sunucu). */
   confirmBy?: string;
   confirmed?: boolean;
@@ -57,12 +59,17 @@ export interface Candidate {
   id: string; name: string; faculty?: string; submittedAt: string;
   /** Önceki ret işareti; öncelik bonusu kuralı sunucudadır. */
   previouslyRejected?: boolean;
-  status: "new" | "reviewing" | "scored" | "primary" | "waitlist" | "rejected";
+  status: "new" | "reviewing" | "scored" | "primary" | "waitlist" | "rejected" | "declined";
   rank?: number;
+  /** Sunucunun ağırlıklı ortalaması + bonus (0-100 + bonus). */
+  total?: number | null;
+  /** Yalnız oturum sahibinin puanları ve özel notu. */
+  myScores?: Record<string, number>;
+  myNote?: string;
 }
 export interface Criterion { id: string; label: string; weight: number; min: number; max: number }
 export type DecisionAction = "primary" | "waitlist" | "rejected";
 export type DecideResult =
   | { ok: true }
   | { ok: false; kind: "quota_full" }
-  | { ok: false; kind: "error"; correlationId?: string };
+  | { ok: false; kind: "error"; message?: string; correlationId?: string };

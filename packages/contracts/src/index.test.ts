@@ -29,3 +29,20 @@ test("bölüm fakülteye ait olmalı; bilinmeyen alan ve seçenek reddedilir", (
   const paths = validateApplication(form, { ...base, department: "Hukuk", answers: { x: "1", rol: "Müzik", motivasyon: "a".repeat(21) } }).map((i) => i.path).sort();
   assert.deepEqual(paths, ["answers.motivasyon", "answers.rol", "answers.x", "department"]);
 });
+
+import { ScoringCriteriaInput, weightedScore } from "./index";
+const CRITERIA = [{ key: "motivasyon", label: "Motivasyon", weight: 60, min: 1, max: 5 }, { key: "teknik", label: "Teknik", weight: 40, min: 0, max: 10 }];
+test("kriterler: ağırlık toplamı 100, anahtar benzersiz, min < max", () => {
+  assert.ok(ScoringCriteriaInput.safeParse({ criteria: CRITERIA }).success);
+  assert.ok(!ScoringCriteriaInput.safeParse({ criteria: [CRITERIA[0]] }).success);
+  assert.ok(!ScoringCriteriaInput.safeParse({ criteria: [CRITERIA[0], { ...CRITERIA[1], key: "motivasyon" }] }).success);
+  assert.ok(!ScoringCriteriaInput.safeParse({ criteria: [{ ...CRITERIA[0], weight: 100, min: 5 }] }).success);
+});
+test("ağırlıklı puan 0-100; eksik, fazla veya aralık dışı puan null", () => {
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 5, teknik: 10 }), 100);
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 1, teknik: 0 }), 0);
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 3, teknik: 5 }), 50);
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 3 }), null);
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 6, teknik: 5 }), null);
+  assert.equal(weightedScore(CRITERIA, { motivasyon: 3, teknik: 5, x: 1 }), null);
+});

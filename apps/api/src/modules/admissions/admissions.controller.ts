@@ -2,7 +2,7 @@ import { Body, ConflictException, Controller, Get, Header, HttpCode, Inject, Not
 import { z } from "zod";
 import type { Request } from "express";
 import { RateLimiter } from "../../common/rate-limit";
-import { DecisionInput, EventSettingsInput, InvitationResponseInput, ScoreInput } from "@baun/contracts";
+import { DecisionInput, EventSettingsInput, InvitationResponseInput, ScoreInput, ScoringCriteriaInput } from "@baun/contracts";
 import { EventAccessGuard, Roles } from "../../common/event-access.guard";
 import type { AuthedRequest } from "../../common/session";
 import { parse } from "../../common/zod";
@@ -24,6 +24,19 @@ export class AdmissionsController {
     return { ok: true };
   }
 
+  @Get("selection")
+  @Header("Cache-Control", "private, no-store")
+  async selection(@Req() req: AuthedRequest) {
+    return this.repo.selection(req.eventAccess!.eventId, req.user!.id);
+  }
+
+  @Put("criteria")
+  async criteria(@Req() req: AuthedRequest, @Body() body: unknown) {
+    if (req.eventAccess!.phase === "archive") throw new ConflictException("Arşivlenmiş etkinlik salt okunurdur.");
+    await this.repo.setCriteria(req.eventAccess!.eventId, parse(ScoringCriteriaInput, body).criteria, req.user!.id);
+    return { ok: true };
+  }
+
   @Put("applications/:id/score")
   async score(@Req() req: AuthedRequest, @Param("id") id: string, @Body() body: unknown) {
     if (req.eventAccess!.phase === "archive") throw new ConflictException("Arşivlenmiş etkinlik salt okunurdur.");
@@ -40,7 +53,8 @@ export class AdmissionsController {
   @Post("applications/:id/decision")
   @HttpCode(200)
   async decide(@Req() req: AuthedRequest, @Param("id") id: string, @Body() body: unknown) {
-    return this.repo.decide(req.eventAccess!.eventId, uuid(id), parse(DecisionInput, body).decision, req.user!.id);
+    const input = parse(DecisionInput, body);
+    return this.repo.decide(req.eventAccess!.eventId, uuid(id), input.decision, req.user!.id, input.reason);
   }
 }
 

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "test": "node --import tsx --test \"features/**/*.test.ts\""
   },
   "dependencies": {
     "@baun/contracts": "workspace:*",
@@ -29,6 +30,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19",
     "oxlint": "^1.97.0",
+    "tsx": "^4.20.0",
     "typescript": "^5.9.3"
   }
 }

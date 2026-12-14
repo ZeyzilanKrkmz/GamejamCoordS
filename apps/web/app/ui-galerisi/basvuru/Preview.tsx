@@ -69,8 +69,8 @@ export function StatusPreview({ durum, onayla }: { durum: string; onayla: string
 }
 
 const CRITERIA: Criterion[] = [
-  { id: "c1", label: "Motivasyon", weight: 2, min: 0, max: 10 },
-  { id: "c2", label: "Akademik durum", weight: 1, min: 0, max: 10 },
+  { id: "c1", label: "Motivasyon", weight: 60, min: 0, max: 10 },
+  { id: "c2", label: "Akademik durum", weight: 40, min: 0, max: 10 },
 ];
 const CANDIDATE: Candidate = { id: "a1", name: "Elif Kaya", faculty: "Mühendislik Fakültesi", submittedAt: "2026-12-08T08:00:00Z", status: "reviewing", previouslyRejected: true };
 

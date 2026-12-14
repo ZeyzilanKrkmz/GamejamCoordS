@@ -9,4 +9,5 @@ export const CANDIDATE_STATUS: Record<Candidate["status"], { text: string; tone:
   primary: { text: "Asil", tone: "success" },
   waitlist: { text: "Yedek", tone: "warning" },
   rejected: { text: "Ret", tone: "danger" },
+  declined: { text: "Vazgeçti", tone: "neutral" },
 };

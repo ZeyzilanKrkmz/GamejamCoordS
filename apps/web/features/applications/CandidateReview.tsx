@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { weightedScore } from "@baun/contracts";
 import { Button, Dialog, Field, StatusBadge } from "@/ui";
 import { useRegisterUnsaved } from "@/features/event-shell/unsaved";
 import { CANDIDATE_STATUS } from "./labels";
@@ -13,7 +14,7 @@ interface Props {
   criteria: Criterion[];
   /** Kısa ömürlü imzalı URL'yi İSTEK ANINDA alır. URL state'e/log'a yazılmaz. */
   onOpenTranscript: () => Promise<{ url: string } | { error: true }>;
-  onSaveScores: (scores: Record<string, number>, note: string) => Promise<{ ok: boolean; correlationId?: string }>;
+  onSaveScores: (scores: Record<string, number>, note: string) => Promise<{ ok: boolean; message?: string; correlationId?: string }>;
   onDecide: (action: DecisionAction, reason?: string) => Promise<DecideResult>;
 }
 
@@ -22,15 +23,16 @@ interface Props {
  * çevrilmez; "yedek listeye alma" seçeneği sunulur. Sistem yöneticisi bu paneli görmez (sayfa seviyesinde).
  */
 export function CandidateReview({ candidate, criteria, onOpenTranscript, onSaveScores, onDecide }: Props) {
-  const [scores, setScores] = useState<Record<string, string>>({});
-  const [note, setNote] = useState("");
+  const [scores, setScores] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(candidate.myScores ?? {}).map(([k, v]) => [k, String(v)])));
+  const [note, setNote] = useState(candidate.myNote ?? "");
+  const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<DecisionAction | null>(null);
   const [reason, setReason] = useState("");
   const [quotaFull, setQuotaFull] = useState(false);
   const [errs, setErrs] = useState<Record<string, string>>({});
-  useRegisterUnsaved(`review-${candidate.id}`, Object.keys(scores).length > 0 || note.length > 0);
+  useRegisterUnsaved(`review-${candidate.id}`, dirty);
 
   async function openTranscript() {
     setPending("transcript"); setMsg(null);
@@ -40,8 +42,10 @@ export function CandidateReview({ candidate, criteria, onOpenTranscript, onSaveS
     else setMsg({ tone: "err", text: "Transkript şu anda açılamadı. Tekrar dene." });
   }
 
+  // Sunucu ile aynı hesap; eksik veya aralık dışı puanda toplam gösterilmez.
   const weighted = criteria.every((c) => scores[c.id] !== undefined && scores[c.id] !== "")
-    ? criteria.reduce((sum, c) => sum + Number(scores[c.id]) * c.weight, 0) : null;
+    ? weightedScore(criteria.map(({ id, ...c }) => ({ key: id, ...c })), Object.fromEntries(criteria.map((c) => [c.id, Number(scores[c.id])])))
+    : null;
 
   async function save() {
     if (pending) return;
@@ -50,14 +54,15 @@ export function CandidateReview({ candidate, criteria, onOpenTranscript, onSaveS
       const raw = scores[c.id];
       const n = Number(raw);
       if (raw === undefined || raw === "") e[c.id] = "Puan zorunludur.";
-      else if (Number.isNaN(n) || n < c.min || n > c.max) e[c.id] = `${c.min}–${c.max} arasında bir puan gir.`;
+      else if (!Number.isInteger(n) || n < c.min || n > c.max) e[c.id] = `${c.min}–${c.max} arasında tam sayı bir puan gir.`;
     }
     setErrs(e);
     if (Object.keys(e).length) return;
     setPending("save"); setMsg(null);
-    const r = await onSaveScores(Object.fromEntries(criteria.map((c) => [c.id, Number(scores[c.id])])), note).catch(() => ({ ok: false } as { ok: boolean; correlationId?: string }));
+    const r = await onSaveScores(Object.fromEntries(criteria.map((c) => [c.id, Number(scores[c.id])])), note).catch(() => ({ ok: false } as { ok: boolean; message?: string; correlationId?: string }));
     setPending(null);
-    setMsg(r.ok ? { tone: "ok", text: "Puanlar kaydedildi." } : { tone: "err", text: `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
+    if (r.ok) setDirty(false);
+    setMsg(r.ok ? { tone: "ok", text: "Puanlar kaydedildi." } : { tone: "err", text: r.message ?? `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
   }
 
   async function decide(action: DecisionAction) {
@@ -67,7 +72,7 @@ export function CandidateReview({ candidate, criteria, onOpenTranscript, onSaveS
     setPending(null);
     if (r.ok) { setConfirm(null); setMsg({ tone: "ok", text: "Karar kaydedildi." }); }
     else if (r.kind === "quota_full") setQuotaFull(true);
-    else setMsg({ tone: "err", text: `İşlem tamamlanmadı. Karar kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
+    else setMsg({ tone: "err", text: r.message ?? `İşlem tamamlanmadı. Karar kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
   }
 
   const s = CANDIDATE_STATUS[candidate.status];
@@ -85,13 +90,13 @@ export function CandidateReview({ candidate, criteria, onOpenTranscript, onSaveS
       <fieldset className={styles.fieldset}>
         <legend>Kriterler</legend>
         {criteria.map((c) => (
-          <Field key={c.id} label={`${c.label} (ağırlık ${c.weight})`} required type="number" inputMode="decimal" min={c.min} max={c.max}
+          <Field key={c.id} label={`${c.label} (ağırlık %${c.weight})`} required type="number" inputMode="numeric" step={1} min={c.min} max={c.max}
             help={`${c.min}–${c.max} arası.`} value={scores[c.id] ?? ""} error={errs[c.id]}
-            onChange={(e) => { setScores({ ...scores, [c.id]: e.target.value }); setMsg(null); }} />
+            onChange={(e) => { setScores({ ...scores, [c.id]: e.target.value }); setDirty(true); setMsg(null); }} />
         ))}
-        <p className={styles.total}>Ağırlıklı toplam: <strong>{weighted === null ? "Tüm kriterleri puanla" : weighted.toFixed(2)}</strong></p>
+        <p className={styles.total}>Ağırlıklı toplam: <strong>{weighted === null ? "Tüm kriterleri puanla" : `${weighted} / 100`}</strong></p>
       </fieldset>
-      <Field label="Özel not" multiline rows={3} help="Yalnız bu aday için; başka bağlamda gösterilmez." value={note} onChange={(e) => setNote(e.target.value)} />
+      <Field label="Özel not" multiline rows={3} help="Yalnız bu aday için; başka bağlamda gösterilmez." value={note} onChange={(e) => { setNote(e.target.value); setDirty(true); }} />
       {msg && <p className={msg.tone === "ok" ? styles.ok : styles.err} role={msg.tone === "ok" ? "status" : "alert"}>{msg.text}</p>}
       <div className={styles.row}>
         <Button onClick={() => void save()} loading={pending === "save"}>{pending === "save" ? "Kaydediliyor…" : "Puanları kaydet"}</Button>

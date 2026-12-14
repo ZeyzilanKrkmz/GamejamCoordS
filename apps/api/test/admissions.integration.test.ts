@@ -44,22 +44,54 @@ before(async () => {
 });
 after(async () => { await app?.close(); await stopDb?.(); });
 
+const puan = (value: number, note?: string) => ({ scores: { genel: value }, note });
+const GENEL = { criteria: [{ key: "genel", label: "Genel", weight: 100, min: 0, max: 100 }] };
+const IKILI = { criteria: [{ key: "motivasyon", label: "Motivasyon", weight: 60, min: 1, max: 5 }, { key: "teknik", label: "Teknik", weight: 40, min: 0, max: 10 }] };
+
+test("kriterler: tanımsızken puan 409; organizatör dışı tanımlayamaz; puandan sonra kilit", async () => {
+  const none = await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, puan(50), org);
+  assert.equal(none.status, 409);
+  assert.equal(((await none.json()) as { code: string }).code, "criteria_not_set");
+  const ali = await login("ali@baun.edu.tr");
+  assert.equal((await send("PUT", "/events/sec-jam/criteria", IKILI, ali)).status, 404);
+  assert.equal((await send("PUT", "/events/sec-jam/criteria", { criteria: [] }, org)).status, 400);
+  assert.equal((await send("PUT", "/events/sec-jam/criteria", IKILI, org)).status, 200);
+
+  const url = `/events/sec-jam/applications/${ids.veli}/score`;
+  assert.equal((await send("PUT", url, { scores: { motivasyon: 3 } }, org)).status, 400);
+  assert.equal((await send("PUT", url, { scores: { motivasyon: 3, teknik: 5 }, note: "özel" }, org)).status, 200);
+  const view = await (await send("GET", "/events/sec-jam/selection", undefined, org)).json() as { criteriaLocked: boolean; candidates: { name: string; total: number; myScores: unknown; myNote: string }[] };
+  assert.equal(view.criteriaLocked, true);
+  const veli = view.candidates.find((c) => c.name === "veli")!;
+  assert.deepEqual([veli.total, veli.myScores, veli.myNote], [50, { motivasyon: 3, teknik: 5 }, "özel"]);
+  assert.equal((await send("GET", "/events/sec-jam/selection", undefined, ali)).status, 404);
+
+  const locked = await send("PUT", "/events/sec-jam/criteria", GENEL, org);
+  assert.equal(locked.status, 409);
+  assert.equal(((await locked.json()) as { code: string }).code, "criteria_locked");
+
+  // Kalan testler tek kriterle ilerler: ikili puanı temizle.
+  const { applicationScores } = await import("@baun/db");
+  await app.get(dbh.DB).delete(applicationScores);
+  assert.equal((await send("PUT", "/events/sec-jam/criteria", GENEL, org)).status, 200);
+});
+
 const decide = (name: string, decision: string, c = org) => send("POST", `/events/sec-jam/applications/${ids[name]}/decision`, { decision }, c);
 
 test("yetki: başvuru sahibi puanlayamaz/karar veremez; ayar ve puan doğrulanır", async () => {
   const ali = await login("ali@baun.edu.tr");
   assert.equal((await send("PUT", "/events/sec-jam/settings", { capacity: 5 }, ali)).status, 404); // etkinlikte rolü yok → varlık sızmaz
-  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, { score: 50 }, org)).status, 200);
-  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, { score: 101 }, org)).status, 400);
-  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.taslak}/score`, { score: 50 }, org)).status, 409);
-  assert.equal((await send("PUT", `/events/sec-jam/applications/yok/score`, { score: 50 }, org)).status, 404);
+  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, puan(50), org)).status, 200);
+  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, puan(101), org)).status, 400);
+  assert.equal((await send("PUT", `/events/sec-jam/applications/${ids.taslak}/score`, puan(50), org)).status, 409);
+  assert.equal((await send("PUT", `/events/sec-jam/applications/yok/score`, puan(50), org)).status, 404);
 });
 
 test("sıralama: ortalama + önceki ret bonusu; taslak listede yok", async () => {
   assert.equal((await send("PUT", "/events/sec-jam/settings", { capacity: 1, priorRejectionBonus: 10 }, org)).status, 200);
-  await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, { score: 80, note: "iyi" }, org); // ali: 80
-  await send("PUT", `/events/sec-jam/applications/${ids.veli}/score`, { score: 75 }, org);            // veli: 75
-  await send("PUT", `/events/sec-jam/applications/${ids.deniz}/score`, { score: 72 }, org);           // deniz: 72 + 10 = 82
+  await send("PUT", `/events/sec-jam/applications/${ids.ali}/score`, puan(80, "iyi"), org); // ali: 80
+  await send("PUT", `/events/sec-jam/applications/${ids.veli}/score`, puan(75), org);            // veli: 75
+  await send("PUT", `/events/sec-jam/applications/${ids.deniz}/score`, puan(72), org);           // deniz: 72 + 10 = 82
   const r = await (await send("GET", "/events/sec-jam/ranking", undefined, org)).json() as { ranking: { name: string; total: number; priorRejected: boolean }[] };
   assert.deepEqual(r.ranking.map((x) => [x.name, x.total, x.priorRejected]), [["deniz", 82, true], ["ali", 80, false], ["veli", 75, false]]);
 });
@@ -82,7 +114,7 @@ test("kabul: kontenjan, rol, outbox; dolunca 409 quota_full; yedek → ret; kesi
   assert.equal((await decide("ali", "waitlist")).status, 200);
   assert.equal((await decide("deniz", "accept")).status, 200); // idempotent
   assert.equal((await decide("deniz", "reject")).status, 409); // kesinleşmiş
-  assert.equal((await decide("veli", "reject")).status, 200);
+  assert.equal((await send("POST", `/events/sec-jam/applications/${ids.veli}/decision`, { decision: "reject", reason: "Eksik bilgi" }, org)).status, 200);
 
   // kabul tek başına katılımcı yapmaz: rol, davet onaylanınca verilir
   const c = await login("deniz@baun.edu.tr");
@@ -92,7 +124,9 @@ test("kabul: kontenjan, rol, outbox; dolunca 409 quota_full; yedek → ret; kesi
   const d = app.get(dbh.DB);
   const mails = (await d.select().from(emailDeliveries)).filter((m) => m.template.startsWith("admission-"));
   assert.deepEqual(mails.map((m) => `${m.template}:${m.to}`).sort(), ["admission-accepted:deniz@baun.edu.tr", "admission-rejected:veli@baun.edu.tr", "admission-waitlisted:ali@baun.edu.tr"]);
-  const audit = (await d.select().from(auditLog)).map((a) => a.action);
+  const rows = await d.select().from(auditLog);
+  assert.equal((rows.find((a) => a.action === "admission.reject")!.meta as { reason?: string }).reason, "Eksik bilgi");
+  const audit = rows.map((a) => a.action);
   assert.ok(audit.includes("admission.accept") && audit.includes("admission.waitlist") && audit.includes("admission.reject"));
 });
 

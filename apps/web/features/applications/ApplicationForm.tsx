@@ -57,7 +57,12 @@ export function ApplicationForm({ form, initialValues, editableUntil, draftSaved
     q.set("adim", String(n));
     router.replace(`${pathname}?${q.toString()}`, { scroll: false });
   }
-  function set(id: string, v: string | boolean) { setValues((s) => ({ ...s, [id]: v })); setDirty(true); setMsg(null); }
+  function set(id: string, v: string | boolean) {
+    // Bağlı alanlar (ör. fakülte değişince bölüm) temizlenir.
+    const dependents = form.steps.flatMap((s) => s.fields).filter((f) => f.dependsOn?.field === id);
+    setValues((s) => ({ ...s, ...Object.fromEntries(dependents.map((f) => [f.id, ""])), [id]: v }));
+    setDirty(true); setMsg(null);
+  }
 
   function validate(fields: FormField[]): Record<string, string> {
     const e: Record<string, string> = {};
@@ -78,7 +83,7 @@ export function ApplicationForm({ form, initialValues, editableUntil, draftSaved
     try { r = await onSaveDraft(values); } catch { r = { ok: false }; }
     setPending(null);
     if (r.ok) { setDirty(false); setMsg({ tone: "ok", text: "Başvurun taslak olarak kaydedildi." }); }
-    else setMsg({ tone: "err", text: `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
+    else setMsg({ tone: "err", text: r.message ?? `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
   }
 
   async function submit(e: React.FormEvent) {
@@ -97,9 +102,13 @@ export function ApplicationForm({ form, initialValues, editableUntil, draftSaved
     try { r = await onSubmit(values, form.id); } catch { r = { ok: false, kind: "error" }; }
     setPending(null);
     if (r.ok) { setSubmitted(true); setDirty(false); setMsg({ tone: "ok", text: "Başvurun alındı." }); return; }
-    if (r.kind === "validation") setErrors(r.fieldErrors);
+    if (r.kind === "validation") {
+      setErrors(r.fieldErrors);
+      const first = form.steps.findIndex((s) => s.fields.some((f) => r.fieldErrors[f.id]));
+      if (first >= 0) goto(first + 1);
+    }
     else if (r.kind === "locked") setMsg({ tone: "err", text: "Başvuru süresi sona erdi. Girdiğin bilgiler korunuyor ancak gönderilemedi." });
-    else setMsg({ tone: "err", text: `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
+    else setMsg({ tone: "err", text: r.message ?? `İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.${r.correlationId ? ` Sorun sürerse destek ekibine şu kodu ilet: ${r.correlationId}` : ""}` });
   }
 
   const errorEntries = Object.entries(errors);
@@ -124,7 +133,10 @@ export function ApplicationForm({ form, initialValues, editableUntil, draftSaved
         </div>
       )}
 
-      {step.fields.map((f) => <FieldView key={f.id} f={f} value={values[f.id]} error={errors[f.id]} onChange={(v) => set(f.id, v)} />)}
+      {step.fields.map((f) => {
+        const field = f.dependsOn ? { ...f, options: f.dependsOn.options[String(values[f.dependsOn.field] ?? "")] ?? [] } : f;
+        return <FieldView key={f.id} f={field} value={values[f.id]} error={errors[f.id]} onChange={(v) => set(f.id, v)} />;
+      })}
 
       {isLast && (
         <FileUpload label="Transkript" required={form.transcript.required} rulesText={form.transcript.rulesText}

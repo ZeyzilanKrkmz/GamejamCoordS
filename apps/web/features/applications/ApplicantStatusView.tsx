@@ -15,10 +15,11 @@ const STEPS: Array<{ stage: ApplicationStage; label: string }> = [
 ];
 const ORDER: ApplicationStage[] = ["draft", "submitted", "scanning", "in_review", "decided"];
 
-const DECISION: Record<NonNullable<ApplicantStatus["decision"]>["kind"], { title: string; tone: BadgeTone }> = {
-  primary: { title: "Asil listeden kabul edildin.", tone: "success" },
-  waitlist: { title: "Yedek listedesin.", tone: "warning" },
-  rejected: { title: "Bu etkinlik için başvurun kabul edilmedi.", tone: "danger" },
+const DECISION: Record<NonNullable<ApplicantStatus["decision"]>["kind"], { title: string; tone: BadgeTone; badge: string }> = {
+  primary: { title: "Asil listeden kabul edildin.", tone: "success", badge: "Asil" },
+  waitlist: { title: "Yedek listedesin.", tone: "warning", badge: "Yedek" },
+  rejected: { title: "Bu etkinlik için başvurun kabul edilmedi.", tone: "danger", badge: "Ret" },
+  declined: { title: "Katılımdan vazgeçtin.", tone: "neutral", badge: "Vazgeçildi" },
 };
 
 /**
@@ -76,7 +77,7 @@ export function ApplicantStatusView({ status, onConfirm }: { status: ApplicantSt
       {d && (
         <section className={styles.card} aria-labelledby="decision-h">
           <h2 id="decision-h" className={styles.h2}>Karar</h2>
-          <p><StatusBadge tone={DECISION[d.kind].tone}>{d.kind === "primary" ? "Asil" : d.kind === "waitlist" ? "Yedek" : "Ret"}</StatusBadge></p>
+          <p><StatusBadge tone={DECISION[d.kind].tone}>{DECISION[d.kind].badge}</StatusBadge></p>
           <p className={styles.strong}>{DECISION[d.kind].title}</p>
           {d.emailDelayed && <p className={styles.muted}>Karar kaydedildi. Bildirim e-postası yeniden gönderilmeyi bekliyor.</p>}
           {d.kind === "rejected" && d.nextEventNote && <p>{d.nextEventNote}</p>}
@@ -87,6 +88,7 @@ export function ApplicantStatusView({ status, onConfirm }: { status: ApplicantSt
             ? <p className={styles.ok} role="status">Katılımın onaylandı.</p>
             : onConfirm && <Button variant="primary" loading={pending} onClick={() => void confirm()}>{pending ? "Onaylanıyor…" : "Katılımımı onayla"}</Button>)}
           {err && <p className={styles.err} role="alert">{err}</p>}
+          {d.kind === "primary" && !confirmed && !onConfirm && <p>Katılımını kabul e-postandaki bağlantıdan onayla.</p>}
           {d.confirmBy && <CriticalDate label="Onay son tarihi" at={d.confirmBy} />}
         </section>
       )}

@@ -35,6 +35,8 @@ export const events = pgTable("events", {
   capacity: integer("capacity"),
   /** Önceki etkinlikte reddedilmiş adaya sıralamada eklenen puan. */
   priorRejectionBonus: integer("prior_rejection_bonus").notNull().default(0),
+  /** Aday değerlendirme kriterleri (ScoringCriterion[]). */
+  selectionCriteria: jsonb("selection_criteria"),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [check("events_capacity_nonneg", sql`${t.capacity} is null or ${t.capacity} >= 0`)]);
@@ -185,6 +187,8 @@ export const applicationScores = pgTable("application_scores", {
   applicationId: uuid("application_id").notNull().references(() => applications.id),
   scorerId: uuid("scorer_id").notNull().references(() => users.id),
   score: integer("score").notNull(),
+  /** Kriter bazında ham puanlar; `score` bunlardan sunucuda hesaplanır. */
+  criteriaScores: jsonb("criteria_scores").$type<Record<string, number>>(),
   note: text("note"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
