@@ -1,12 +1,9 @@
 import { AREA_CATALOG } from "@/features/event-shell/nav-catalog";
 import type { WorkspaceResult } from "@/features/event-shell/data";
-import type { LobbyEvent, RoleKey } from "@/features/event-shell/types";
+import type { RoleKey } from "@/features/event-shell/types";
+import { DEMO_EVENTS } from "./events";
 
-/** YALNIZ demo modu, API yokken: örnek etkinlikler. Hiçbiri gerçek kayıt değildir. */
-export const DEMO_EVENTS: LobbyEvent[] = [
-  { id: "demo-1", slug: "baun-jam-2026", name: "BAÜN Game Jam", year: 2026, stage: "jam", roles: ["participant", "organizer", "jury", "instructor"], pendingCount: 0 },
-  { id: "demo-2", slug: "baun-kamp-2027", name: "BAÜN Eğitim Kampı", year: 2027, stage: "applications", roles: ["applicant"], pendingCount: 0 },
-];
+export { DEMO_EVENTS };
 
 export function demoWorkspace(slug: string, roleHint: string | undefined): WorkspaceResult {
   const event = DEMO_EVENTS.find((e) => e.slug === slug);
@@ -21,6 +18,7 @@ export function demoWorkspace(slug: string, roleHint: string | undefined): Works
       roles: event.roles,
       allowedAreas: AREA_CATALOG[role].map((a) => a.segment),
       switcherEvents: DEMO_EVENTS.map(({ slug: s, name, year, stage, roles }) => ({ slug: s, name, year, stage, roles })),
+      attendance: event.stage === "camp" && role === "participant" ? { state: "active", sessionName: "Unity Temelleri, Oturum 4" } : undefined,
     },
   };
 }

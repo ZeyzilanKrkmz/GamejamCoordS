@@ -3,7 +3,7 @@
 import { FormResponse, Slug, type ScoringCriterion } from "@baun/contracts";
 import { revalidatePath } from "next/cache";
 import { apiGet, apiSend, type ApiResponse } from "@/lib/api";
-import { hasApi } from "@/lib/demo-mode";
+import { hasApi, isOfflineDemo } from "@/lib/demo-mode";
 import { toApplicationInput, toFieldErrors, TRANSCRIPT_MAX_BYTES } from "./mapping";
 import type { ConfirmResult, DecideResult, DecisionAction, FormValues, SaveResult, SubmitResult } from "./types";
 
@@ -14,6 +14,7 @@ const eventPath = (slug: string): string | null => {
 };
 
 async function writeApplication(slug: string, values: FormValues, submit: boolean): Promise<ApiResponse | null> {
+  if (isOfflineDemo()) return { status: 200 } as ApiResponse;
   const safe = eventPath(slug);
   if (!safe) return null;
   const formRes = await apiGet(`/public/events/${safe}/form`);
@@ -38,6 +39,7 @@ export async function submitApplication(slug: string, values: FormValues, _formV
 }
 
 export async function uploadTranscript(slug: string, data: FormData): Promise<{ ok: true; scan: "pending" | "clean" | "rejected"; reason?: string } | { ok: false; message?: string }> {
+  if (isOfflineDemo()) return { ok: true, scan: "clean" };
   const safe = eventPath(slug);
   const file = data.get("file");
   if (!safe || !(file instanceof File) || file.size > TRANSCRIPT_MAX_BYTES) return { ok: false };
@@ -50,7 +52,9 @@ export async function uploadTranscript(slug: string, data: FormData): Promise<{ 
 }
 
 /** Kabul onayı yalnız e-postadaki davet bağlantısıyla yapılır (/aktivasyon/[token]); panelden uç yok. */
-export async function confirmAdmission(): Promise<ConfirmResult> { return { ok: false, kind: "error" }; }
+export async function confirmAdmission(): Promise<ConfirmResult> {
+  return isOfflineDemo() ? { ok: true } : { ok: false, kind: "error" };
+}
 
 // ---- Organizatör: değerlendirme ve seçim ayarları ----
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,6 +63,7 @@ const refresh = () => revalidatePath("/panel/[eventSlug]", "layout");
 const reason = (res: ApiResponse) => (res.status >= 400 && res.status < 500 ? res.body?.message : undefined);
 
 export async function openTranscriptUrl(slug: string, candidateId: string): Promise<{ url: string } | { error: true }> {
+  if (isOfflineDemo()) return { url: "/demo/ornek-transkript.txt" };
   const safe = eventPath(slug);
   if (!safe || !UUID.test(candidateId)) return { error: true };
   const res = await apiGet(`/events/${safe}/applications/${candidateId}/transcript`);
@@ -67,6 +72,7 @@ export async function openTranscriptUrl(slug: string, candidateId: string): Prom
 }
 
 export async function saveScores(slug: string, candidateId: string, scores: Record<string, number>, note: string): Promise<{ ok: boolean; message?: string }> {
+  if (isOfflineDemo()) return { ok: true };
   const safe = eventPath(slug);
   if (!safe || !UUID.test(candidateId)) return { ok: false };
   const res = await apiSend("PUT", `/events/${safe}/applications/${candidateId}/score`, { scores, note: note || undefined });
@@ -78,6 +84,7 @@ export async function saveScores(slug: string, candidateId: string, scores: Reco
 const DECISIONS: Record<DecisionAction, "accept" | "waitlist" | "reject"> = { primary: "accept", waitlist: "waitlist", rejected: "reject" };
 
 export async function decideCandidate(slug: string, candidateId: string, action: DecisionAction, why?: string): Promise<DecideResult> {
+  if (isOfflineDemo()) return { ok: true };
   const safe = eventPath(slug);
   if (!safe || !UUID.test(candidateId) || !(action in DECISIONS)) return { ok: false, kind: "error" };
   const res = await apiSend("POST", `/events/${safe}/applications/${candidateId}/decision`, { decision: DECISIONS[action], reason: why || undefined });
@@ -90,6 +97,7 @@ export type SettingsResult = { ok: true } | { ok: false; message: string };
 const NOT_SAVED = "İşlem tamamlanmadı. Değişikliklerin kaydedilmiş sayılmıyor. Tekrar dene.";
 
 async function putSettings(slug: string, path: "settings" | "criteria", body: unknown): Promise<SettingsResult> {
+  if (isOfflineDemo()) return { ok: true };
   const safe = eventPath(slug);
   if (!safe) return { ok: false, message: NOT_SAVED };
   const res = await apiSend("PUT", `/events/${safe}/${path}`, body);

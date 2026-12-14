@@ -20,7 +20,7 @@ export function demoOverview(slug: string): ParticipantOverviewData {
 
 export const DEMO_TEAM: TeamOverview = {
   name: "Piksel Avcıları", formation: "formed", formationNote: "Takımın kuruldu.",
-  members: [{ id: "u1", name: "Demo Kullanıcı", role: "Tasarım", isYou: true }, { id: "u2", name: "Demo Üye 2", role: "Kod" }, { id: "u3", name: "Demo Üye 3", role: "Ses" }],
+  members: [{ id: "u1", name: "Deniz Arslan", role: "Tasarım", isYou: true }, { id: "u2", name: "Elif Kaya", role: "Kod" }, { id: "u3", name: "Can Demir", role: "Ses" }],
   creative: { themeState: "locked" },
 };
 
@@ -35,7 +35,9 @@ export const DEMO_TRAINING: TrainingOverview = {
     { id: "s1", title: "Unity'ye giriş", startsAt: "2026-12-09T15:00:00Z", location: "Lab 2", status: "done", attendance: "present" },
     { id: "s2", title: "Oyun tasarımı temelleri", startsAt: "2026-12-16T15:00:00Z", location: "Lab 2", status: "upcoming" },
   ],
-  materials: [{ id: "m1", title: "Unity başlangıç notları", kind: "pdf", state: "published", sizeBytes: 2 * 1048576 }],
+  materials: [{ id: "m1", title: "Unity başlangıç notları", kind: "other", state: "published", href: "/demo/unity-baslangic-notlari.md" },
+    { id: "m2", title: "Oyun tasarım belgesi şablonu", kind: "other", state: "published", href: "/demo/tasarim-belgesi-sablonu.md" },
+    { id: "m3", title: "Etkinlik kuralları", kind: "other", state: "published", href: "/demo/etkinlik-kurallari.md" }],
   qa: [{ id: "q1", question: "Hangi Unity sürümü kullanılacak?", askedAt: "2026-12-09T10:00:00Z", answer: "Duyuruda belirtilen LTS sürümü." }],
 };
 
@@ -69,7 +71,7 @@ export function demoJournal(): TaskJournalData {
     ] },
     journal: { status: "ready", data: [
       { id: "j1", at: "2026-12-12T08:10:00Z", kind: "devlog", title: "İlk prototip", actor: "Sen", visibility: "team" },
-      { id: "j2", at: "2026-12-11T16:40:00Z", kind: "task_done", title: "Menü taslağı", actor: "Demo Üye 2", visibility: "team" },
+      { id: "j2", at: "2026-12-11T16:40:00Z", kind: "task_done", title: "Menü taslağı", actor: "Elif Kaya", visibility: "team" },
     ] },
     activity: { status: "ready", range: { days, totals: { activeDays: days.filter((d) => d.level > 0).length, tasks: 18, devlogs: 9, attendance: 8 } } },
   };

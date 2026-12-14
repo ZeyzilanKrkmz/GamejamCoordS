@@ -10,6 +10,8 @@ export interface Material {
   /** Materyal henüz yayınlanmadıysa gizli; yayın zamanı sunucudan. */
   state: "published" | "scanning" | "unavailable";
   sizeBytes?: number;
+  /** İndirme adresi (varsa). */
+  href?: string;
 }
 export interface QaItem { id: string; question: string; askedAt: string; answer?: string; answeredAt?: string }
 export interface TrainingOverview { sessions: TrainingSession[]; materials: Material[]; qa: QaItem[] }

@@ -1,5 +1,5 @@
 import { FormResponse } from "@baun/contracts";
-import { DEMO_APPLICANT_STATUS, DEMO_CANDIDATES, DEMO_FORM } from "@/features/demo/staff";
+import { DEMO_APPLICANT_STATUS, DEMO_CANDIDATES, DEMO_FORM, DEMO_SELECTION } from "@/features/demo/staff";
 import { apiGet } from "@/lib/api";
 import { hasApi, isDemoMode } from "@/lib/demo-mode";
 import { toApplicantStatus, toFormValues, toFormVersion, type MyApplication } from "./mapping";
@@ -53,7 +53,7 @@ export async function loadApplicantStatus(eventSlug: string): Promise<Result<App
 
 /** Organizatör: ayarlar, kriterler ve sıralı adaylar (yetki API'dedir). */
 export async function loadSelection(eventSlug: string): Promise<Result<SelectionResponse>> {
-  if (!hasApi()) return { status: "unavailable" };
+  if (!hasApi()) return isDemoMode() ? { status: "ready", data: DEMO_SELECTION } : { status: "unavailable" };
   const res = await apiGet(`/events/${encodeURIComponent(eventSlug)}/selection`);
   return res.kind === "ok" ? { status: "ready", data: res.data as SelectionResponse } : { status: "unavailable" };
 }

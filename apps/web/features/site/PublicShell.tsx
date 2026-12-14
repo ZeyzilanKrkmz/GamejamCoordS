@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DemoBanner } from "@/features/demo/DemoBanner";
 import styles from "./PublicShell.module.css";
 
 /** Public ve sistem sayfaları için sade kabuk. Etkinlik temasından BAĞIMSIZDIR (tema yalnız event workspace kökünde scope'lanır). */
@@ -16,6 +17,7 @@ export function PublicShell({ children, label = "BAÜN Game Jam", nav }: { child
           </nav>
         )}
       </header>
+      <DemoBanner />
       <main id="icerik" className={styles.main} tabIndex={-1}>{children}</main>
     </div>
   );

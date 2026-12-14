@@ -44,7 +44,7 @@ export function TrainingView({ data }: { data: TrainingOverview }) {
             {data.materials.map((m) => (
               <li key={m.id} className={styles.item}>
                 <div>
-                  <p className={styles.title}>{m.title}</p>
+                  <p className={styles.title}>{m.href ? <a href={m.href} download>{m.title}</a> : m.title}</p>
                   {m.sizeBytes ? <p className={styles.muted}>{kb(m.sizeBytes)}</p> : null}
                 </div>
                 {m.state === "published" ? <StatusBadge tone="success">Hazır</StatusBadge>

@@ -4,7 +4,7 @@ import { PageHeader } from "@/features/event-shell";
 import { PublicShell } from "@/features/site";
 import { apiGet } from "@/lib/api";
 import { formatTrDateTime } from "@/lib/format-date";
-import { hasApi } from "@/lib/demo-mode";
+import { hasApi, isOfflineDemo } from "@/lib/demo-mode";
 import { StateMessage } from "@/ui";
 
 /** Belirteç adreste durur: arama motorlarına kapalı ve referrer ile dışarı sızmaz. */
@@ -15,7 +15,9 @@ interface Preview { eventTitle: string; state: "open" | "used" | "expired"; expi
 export default async function Page(props: PageProps<"/aktivasyon/[token]">) {
   const { token } = await props.params;
   const res = hasApi() && INVITATION_TOKEN.test(token) ? await apiGet(`/public/invitations/${token}`) : { kind: "forbidden" as const };
-  const invitation = res.kind === "ok" ? (res.data as Preview) : null;
+  const demo: Preview | null = isOfflineDemo() && INVITATION_TOKEN.test(token)
+    ? { eventTitle: "BAÜN Eğitim Kampı 2027", state: "open", expiresAt: "2026-12-29T20:00:00Z" } : null;
+  const invitation = demo ?? (res.kind === "ok" ? (res.data as Preview) : null);
 
   return (
     <PublicShell>

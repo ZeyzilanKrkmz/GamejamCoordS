@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { AREA_CATALOG, PageHeader, WorkspaceFrame } from "@/features/event-shell";
 import { StateMessage } from "@/ui";
+import { demoArea } from "@/features/demo/areas";
+import { DemoAreaView } from "@/features/demo/DemoAreaView";
+import { isDemoMode } from "@/lib/demo-mode";
 
 /**
  * Rota katalogunda tanımlı ama arayüzü henüz yazılmamış alanlar. Bilinmeyen segment 404 olur; tanımlı olanlar
@@ -17,6 +20,8 @@ export default async function Page(props: PageProps<"/panel/[eventSlug]/[alan]">
         const def = AREA_CATALOG[context.activeRole].find((a) => a.segment === alan);
         // Bu rolde olmayan alan: Genel'e yönlendirme kararı sunucuda (targetAreaFor); burada yalnız nötr durum.
         if (!def) return <StateMessage kind="permission" title="Bu alan bu rolde kullanılamıyor.">Rolünün sekmelerinden birine geçebilirsin.</StateMessage>;
+        const demo = isDemoMode() ? demoArea(context.activeRole, alan) : null;
+        if (demo) return (<><PageHeader title={def.label} description={demo.description} /><DemoAreaView page={demo} /></>);
         return (
           <>
             <PageHeader title={def.label} />
